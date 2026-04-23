@@ -12,17 +12,13 @@
 
     <div class="login-form">
       <form action="./index.html">
-        <label for="username">Username: </label>
-        <input type="text" placeholder="Joel Coman" />
-        <label for="email" placeholder="">Enter your email: </label>
-        <input type="email" placeholder="joeloti125@gmail.com" />
-        <label for="username">Enter your password: </label>
-        <input type="password" placeholder="Joel@190" />
-        <button type="submit">Login</button>
+        <label for="email|text">Username or Email: </label>
+        <input type="email|text" minlength="4" maxlength="25" required />
+        <label for="password">Password: </label>
+        <input type="password" minlength="6" required/>
+        <button  type="submit">Login</button>
       </form>
     </div>
-    <span
-      >Don't have an account? <a href="./register.html">Register here</a></span
-    >
+    <span>New here? <a href="./register.html">Register Now!</a></span>
   </body>
 </html>
