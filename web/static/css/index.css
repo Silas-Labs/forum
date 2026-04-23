@@ -1,0 +1,88 @@
+:root {
+    --primary-color:  rgb(29, 90, 59);
+}
+
+* {
+    margin: 0rem;
+    font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+}
+
+.nav-bar-cont {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 1.7rem 1rem;
+    background-color: rgb(230, 222, 222);
+}
+
+.display-nav-bar {
+    display: flex;
+    align-items: center;
+    gap: 2rem;
+}
+
+.logo {
+    font-size: 2.2rem;
+    color: rgb(29, 90, 59);
+    font-weight: bold;
+}
+
+.btn {
+    padding: 0.7rem 3rem;
+    border-radius: 0.4rem;
+    font-size: 1.1rem;
+    font-weight: bold;
+
+}
+
+.btn:hover {
+    cursor: pointer;
+}
+
+.login-btn {
+    background-color: var(--primary-color);
+    color: #fff;
+}
+
+.search-input {
+    padding: 0.6rem 2.4rem;
+    border-radius: 0.4rem;
+    width: 35rem;
+    border: 0.1rem solid silver;
+    outline-style: none;
+    background-image: url('../icons//search.svg');
+    background-repeat: no-repeat;
+    background-position: 0.4rem 0.7rem;
+    font-size: 1.2rem;
+    opacity: 0.7;
+
+}
+
+.search-input:focus {
+    outline-color: gray;
+}
+
+.display-btns {
+    padding-left: 2rem;
+    display: flex;
+    gap: 1.5rem;
+}
+
+.sign-up-btn {
+    background-color: #fff;
+    border: 0.1rem solid silver;
+}
+
+.sign-up-btn:hover {
+    background-color: var(--primary-color);
+    color: #fff;
+}
+
+@media (max-width: 780px) {
+ .nav-bar-cont {
+    flex-direction: column;
+ }
+ .display-nav-bar {
+    flex-direction: column;
+ }
+}
