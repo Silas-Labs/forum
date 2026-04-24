@@ -1,26 +1,24 @@
-<!DOCTYPE html>
+<!doctype html>
 <html lang="en">
-<head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <title>forum</title>
-</head>
-<body>
+  </head>
+  <body>
     <div id="login-head">
-            <h2>Welcome to forum</h2>
+      <h2>Welcome to forum</h2>
     </div>
 
     <div class="login-form">
-        <form action="/" method="post">
-            <label for="username">Username: </label>
-            <input type="text" placeholder="Joel Coman">
-            <label for="email" placeholder="">Enter your email: </label>
-                        <input type="email" placeholder="joeloti125@gmail.com">
-  <label for="username" >Enter your password: </label>
-            <input type="password" placeholder="Joel@190">
-<button type="submit">Login</button>        </form>
-
+      <form action="./index.html">
+        <label for="email|text">Username or Email: </label>
+        <input type="email|text" minlength="4" maxlength="25" required />
+        <label for="password">Password: </label>
+        <input type="password" minlength="6" required/>
+        <button  type="submit">Login</button>
+      </form>
     </div>
-        <span>Don't have an account? <a href="./register.html">Register here</a></span>
-</body>
+    <span>New here? <a href="./register.html">Register Now!</a></span>
+  </body>
 </html>
