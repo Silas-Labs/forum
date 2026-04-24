@@ -1,13 +1,10 @@
-<!doctype html>
-<html lang="en">
-  <head>
+{{ define "head" }}
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>forum</title>
-    <link rel="stylesheet" href="../../web/static/css/login.css" />
-  </head>
-  <body>
+    <link rel="stylesheet" href="/static/css/login.css" />
+{{ end }}
 
+{{ define "contents" }}
     <div class="gen-layout">
     <div class="main-login">
       <div class="login-head">
@@ -15,7 +12,7 @@
       </div>
 
       <div class="login-form">
-        <form action="./index.html" class="form">
+        <form action="/" class="form">
           <div>
             <p>Email</p>
             <input type="email" minlength="4" maxlength="25" required />
@@ -29,9 +26,8 @@
           </div>
           <button type="submit">Login</button>
         </form>
-        <span>New here? <a href="./register.html">Register Now!</a></span>
+        <span>New here? <a href="/register">Register Now!</a></span>
       </div>
     </div>
     </div>
-  </body>
-</html>
+{{ end }}
