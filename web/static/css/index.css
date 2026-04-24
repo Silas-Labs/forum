@@ -78,6 +78,132 @@
     color: #fff;
 }
 
+.user-initial {
+    padding: 0.5rem;
+    text-align: center;
+    font-weight: bold;
+    font-size: 2.3rem;
+    border-radius: 50%;
+}
+
+.image-div {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 3.5rem;
+    height: 3.5rem;
+    border:0.2rem solid var(--primary-color);
+    border-radius: 50%;
+}
+
+.user-profile-cont {
+    display: flex;
+    align-items: center;
+    justify-content: right;
+    gap: 2rem;
+}
+
+.main-content-cont {
+    display: flex;
+    align-items: start;
+    justify-content: center;
+    width: 100%;
+    height: 100%;
+    margin: 2rem 0rem;
+    gap: 3rem;
+}
+
+.left-bar-main-cont {
+    display: flex;
+    flex-direction: column;
+    background-color: #dad6d6;
+    padding: 2rem 1rem;
+    width: 20rem;
+    border-radius: 0.4rem;
+    gap: 2rem;
+}
+
+.logout-icon {
+    width: 2.5rem;
+    height: 2.5rem;
+    cursor: pointer;
+}
+
+.single-sub-forum {
+    display: flex;
+    gap: 1.5rem;
+}
+
+.btn-join {
+    border: 0rem;
+    border-radius: 0.4rem;
+    padding: 0.4rem 0.8rem;
+    background-color: var(--primary-color);
+    color: #fff;
+}
+
+.post-main-cont {
+    padding: 0.7rem 0.5rem;
+    background-color: #f1ebeb;
+    border-radius: 0.4rem;
+}
+
+.post-image-div {
+    width: 100%;
+    height: 40vh;
+}
+
+.post-image {
+    width: inherit;
+    height: inherit;
+}
+
+.interactions {
+    display: flex;
+    gap: 2rem;
+}
+
+.username {
+    font-weight: bold;
+    opacity: 0.7;
+}
+
+.post-title {
+    font-size: 1.5rem;
+    font-weight: bold;
+    padding: 0.5rem 0rem;
+}
+
+.interactions-elem {
+    display: flex;
+    padding: 0.5rem 0rem;
+}
+
+.user-post-profile {
+    display: flex;
+    padding: 0.5rem 0rem;
+    gap: 1rem;
+}
+
+.user-post-image {
+    width: 3.5rem;
+    height: 3.5rem;
+    border-radius: 50%;
+}
+
+.like {
+    font-size: 0.9rem;
+}
+
+.number {
+    font-weight: bold;
+    opacity: 0.7;
+}
+
+.post-text {
+    padding: 0.5rem 0rem;
+}
+
 @media (max-width: 780px) {
  .nav-bar-cont {
     flex-direction: column;
