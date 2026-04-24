@@ -116,9 +116,8 @@
 .left-bar-main-cont {
     display: flex;
     flex-direction: column;
-    background-color: #dad6d6;
+    background-color: #fcf7f7;
     padding: 2rem 1rem;
-    width: 20rem;
     border-radius: 0.4rem;
     gap: 2rem;
 }
@@ -131,7 +130,21 @@
 
 .single-sub-forum {
     display: flex;
+    padding: 1rem 0rem;
+    align-items: center;
+    justify-content: space-between;
     gap: 1.5rem;
+}
+
+.single-sub-forum >p {
+    font-weight: bold;
+    opacity: 0.7;
+}
+
+.topics {
+    font-weight: bold;
+    font-size: 1.4rem;
+    opacity: 0.7;
 }
 
 .btn-join {
@@ -140,6 +153,7 @@
     padding: 0.4rem 0.8rem;
     background-color: var(--primary-color);
     color: #fff;
+    cursor: pointer;
 }
 
 .post-main-cont {
