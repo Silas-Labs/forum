@@ -5,7 +5,7 @@
 }
 
 body {
-    background-color: #e2e8ed;
+    background-color: #e2e8ed; 
     font-family: 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
 }
 
@@ -42,7 +42,7 @@ body {
     width: 100%;
 }
 
-.form p {
+.input-group p {
     font-size: 0.9rem;
     color: #636e72;
     margin-bottom: 0.4rem;
@@ -63,7 +63,30 @@ input:focus {
     border-color: #0984e3; 
 }
 
+
+.input-wrapper {
+    position: relative; 
+    display: flex;
+    width: 100%;
+}
+
+.input-wrapper input {
+    padding-right: 45px; 
+}
+
+.input-wrapper img {
+    position: absolute;
+    right: 12px;        
+    top: 50%;           
+    transform: translateY(-50%);
+    cursor: pointer;
+    width: 20px;
+    opacity: 0.5;
+    z-index: 10;
+}
+
 button {
+    width: 100%;
     background-color: #0984e3;
     color: white;
     padding: 0.8rem;
@@ -80,18 +103,22 @@ button:hover {
     background-color: #074b83;
 }
 
-span {
+.register-footer {
     margin-top: 1.5rem;
+    text-align: center;
+}
+
+.register-footer span {
     font-size: 0.9rem;
     color: #636e72;
 }
 
-span a {
+.register-footer a {
     color: #0984e3;
     text-decoration: none;
     font-weight: 600;
 }
 
-span a:hover {
+.register-footer a:hover {
     text-decoration: underline;
 }
