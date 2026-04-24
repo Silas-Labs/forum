@@ -1,12 +1,10 @@
-<!DOCTYPE html>
-<html lang="en">
-<head>
+{{ define "head" }}
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Document</title>
-    <link href="../static/css/register.css" rel="stylesheet"/>
-</head>
-<body>
+    <link href="/static/css/register.css" rel="stylesheet"/>
+{{ end }}
+
+{{ define "contents" }}
     <div class="main">
         <form>
         <p class="title">Create Account
@@ -18,7 +16,6 @@
         <input type="password" id="confirm_password" placeholder="Confirm Password..." required/>
         <input type="submit" value="Register" />
     </form>
-    <span>Already have an Account? <a href="login.html">Log in</a></span>
+    <span>Already have an Account? <a href="/login">Log in</a></span>
     </div>
-</body>
-</html>
+{{ end }}
