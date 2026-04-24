@@ -116,9 +116,8 @@
 .left-bar-main-cont {
     display: flex;
     flex-direction: column;
-    background-color: #dad6d6;
+    background-color: #fcf7f7;
     padding: 2rem 1rem;
-    width: 20rem;
     border-radius: 0.4rem;
     gap: 2rem;
 }
@@ -131,7 +130,15 @@
 
 .single-sub-forum {
     display: flex;
+    padding: 1rem 0rem;
+    align-items: center;
+    justify-content: space-between;
     gap: 1.5rem;
+}
+
+.topics {
+    font-weight: bold;
+    font-size: 1.2rem;
 }
 
 .btn-join {
