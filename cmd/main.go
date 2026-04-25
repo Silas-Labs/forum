@@ -1,9 +1,10 @@
 package main
 
 import (
-	"net/http"
 	"fmt"
-	"forum/internal/handlers"
+	"net/http"
+
+	"forum/internals/handlers"
 )
 
 func main() {

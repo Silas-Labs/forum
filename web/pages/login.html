@@ -12,17 +12,20 @@
       </div>
 
       <div class="login-form">
-        <form action="/" class="form">
+        {{if .Error}}
+        <p style="color: red;">{{.Error}}</p>
+        {{end}}
+        <form action="/login" method="POST" class="form">
           <div>
             <p>Email</p>
-            <input type="email" minlength="4" maxlength="25" required />
+            <input type="email" name="email" minlength="4" maxlength="25" required />
           </div>
 
           <div>
             <p>
               password
             </p>
-            <input type="password" minlength="6" required />
+            <input type="password" name="password" minlength="6" required />
           </div>
           <button type="submit">Login</button>
         </form>

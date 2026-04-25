@@ -1,15 +1,73 @@
 package handlers
 
 import (
-	"net/http"
 	"html/template"
+	"net/http"
+	"forum/internals/utils"
 )
 
 func LoginHandler(w http.ResponseWriter, r *http.Request) {
+	if r.Method == "POST" {
+		email := r.FormValue("email")
+		password := r.FormValue("password")
+
+		// Validate using temp credentials
+		emailErr := utils.IsValidEmail(email)
+		passwordErr := utils.IsValidPassword(password)
+
+		if emailErr != nil || passwordErr != nil {
+			error := "Invalid credentials"
+			if emailErr != nil {
+				error = emailErr.Error()
+			} else if passwordErr != nil {
+				error = passwordErr.Error()
+			}
+			renderTemplate(w, "login", map[string]interface{}{"Error": error})
+			return
+		}
+
+		// Login successful
+		http.SetCookie(w, &http.Cookie{
+			Name:  "logged_in",
+			Value: "true",
+			Path:  "/",
+		})
+		http.Redirect(w, r, "/", http.StatusSeeOther)
+		return
+	}
 	renderTemplate(w, "login", nil)
 }
 
 func RegisterHandler(w http.ResponseWriter, r *http.Request) {
+	if r.Method == "POST" {
+		email := r.FormValue("email")
+		username := r.FormValue("username")
+		password := r.FormValue("password")
+		confirmPassword := r.FormValue("confirm_password")
+
+		// Validate input format
+		if err := utils.ValidateEmail(email); err != nil {
+			renderTemplate(w, "register", map[string]interface{}{"Error": err.Error()})
+			return
+		}
+		if err := utils.ValidateUsername(username); err != nil {
+			renderTemplate(w, "register", map[string]interface{}{"Error": err.Error()})
+			return
+		}
+		if err := utils.ValidatePassword(password); err != nil {
+			renderTemplate(w, "register", map[string]interface{}{"Error": err.Error()})
+			return
+		}
+
+		if password != confirmPassword {
+			renderTemplate(w, "register", map[string]interface{}{"Error": "Passwords do not match"})
+			return
+		}
+
+		// Registration successful (temp credentials)
+		http.Redirect(w, r, "/login", http.StatusSeeOther)
+		return
+	}
 	renderTemplate(w, "register", nil)
 }
 

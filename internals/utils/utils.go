@@ -2,7 +2,15 @@ package utils
 
 import (
 	"errors"
+	"strings"
 	"unicode"
+	"net"
+)
+
+const (
+	TempPassword = "password123"
+	TempUsername = "forumuser"
+	TempEmail = "forumuser@example.com"
 )
 
 func ValidatePassword(password string) error {
@@ -69,9 +77,8 @@ func ValidateEmail(email string) error {
 		if len(email) == 0 {
 			return errors.New("email must not be empty")
 		}
-		return nil
-
-		// contains 'a' symbol
+	
+		// contains '@' symbol
 		if !strings.Contains(email, "@") {
 			return errors.New("email must contain '@' symbol")
 		}
@@ -88,11 +95,11 @@ func ValidateEmail(email string) error {
 		}
 		domain := parts[1]
 		mxContains := net.LookupMX(domain)
-		if len(mxContans) == 0 {
+		if len(mxContains) == 0 {
 			return errors.New("email domain must be valid")
 		}
 
-		if strings.HasSuffix()
+		return nil
 }
 
 
@@ -112,3 +119,23 @@ func ValidateUsername(username string) error {
 
 	return nil
 }
+
+
+func IsValidEmail(email string) error  {
+	if email != TempEmail {
+		return errors.New("you entered an invalid email")
+	}
+}
+
+func IsValidPassword(password string) error {
+	if password != TempPassword {
+		return errors.New("your password is incorrect")
+	}
+}
+
+func IsValidUsername(username string) error {
+	if username != TempUsername {
+		return errors.New("you ented an invalid username, please check again")
+	}
+}
+
