@@ -2,6 +2,7 @@
 
 import (
 	"forum/internals/models"
+	"database/sql"
 )
 
 func CreatePost(db *sql.DB,post models.Post)error{
