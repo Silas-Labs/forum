@@ -1,4 +1,4 @@
- package ser
+ package services
  func GetPosts(db *sql.DB)([]models.Post,error){
 	query :=`
 	SELECT P.id,p.user_id,p.title,p.content,p.category,p.created_at,u.username
