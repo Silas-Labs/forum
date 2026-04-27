@@ -1,8 +1,10 @@
 package handlers
 
 import (
+	"fmt"
 	"html/template"
 	"net/http"
+
 	"forum/internals/utils"
 )
 
@@ -12,8 +14,8 @@ func LoginHandler(w http.ResponseWriter, r *http.Request) {
 		password := r.FormValue("password")
 
 		// Validate using temp credentials
-		emailErr := utils.IsValidEmail(email)
-		passwordErr := utils.IsValidPassword(password)
+		emailErr := utils.VerifyEmail(email)
+		passwordErr := utils.VerifyPassword(password)
 
 		if emailErr != nil || passwordErr != nil {
 			error := "Invalid credentials"
@@ -75,7 +77,7 @@ func RegisterHandler(w http.ResponseWriter, r *http.Request) {
 func renderTemplate(w http.ResponseWriter, tmpl string, data interface{}) {
 	// You must parse the base and the specific page together
 	files := []string{"web/pages/base.html", "web/pages/" + tmpl + ".html"}
-	
+
 	ts, err := template.ParseFiles(files...)
 	if err != nil {
 		http.Error(w, err.Error(), http.StatusInternalServerError)

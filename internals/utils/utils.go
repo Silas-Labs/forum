@@ -2,15 +2,15 @@ package utils
 
 import (
 	"errors"
+	"net"
 	"strings"
 	"unicode"
-	"net"
 )
 
 const (
 	TempPassword = "password123"
 	TempUsername = "forumuser"
-	TempEmail = "forumuser@example.com"
+	TempEmail    = "forumuser@gmail.com"
 )
 
 func ValidatePassword(password string) error {
@@ -56,7 +56,7 @@ func ValidatePassword(password string) error {
 	}
 	if !hasLower {
 		return errors.New("password must contain at least one lowercase letter")
-	}	
+	}
 
 	// requires reject non printable characters
 	for _, char := range password {
@@ -65,43 +65,39 @@ func ValidatePassword(password string) error {
 		}
 	}
 
-
-
 	return nil
 }
 
-
-
 func ValidateEmail(email string) error {
-		// must not be empty
-		if len(email) == 0 {
-			return errors.New("email must not be empty")
-		}
-	
-		// contains '@' symbol
-		if !strings.Contains(email, "@") {
-			return errors.New("email must contain '@' symbol")
-		}
-		
-		// must not contain spaces
-		if strings.Contains(email, " ") {
-			return errors.New("email must not contain spaces")
-		}
+	// must not be empty
+	if len(email) == 0 {
+		return errors.New("email must not be empty")
+	}
 
-		// check if email domain is valid (eg. gmail.com or yahoo.com etc.)
-		parts := strings.Split(email, "@")
-		if len(parts) != 2 {
-			return errors.New("email must contain exactly one '@' symbol")
-		}
-		domain := parts[1]
-		mxContains := net.LookupMX(domain)
-		if len(mxContains) == 0 {
-			return errors.New("email domain must be valid")
-		}
+	// contains '@' symbol
+	if !strings.Contains(email, "@") {
+		return errors.New("email must contain '@' symbol")
+	}
 
-		return nil
+	// must not contain spaces
+	if strings.Contains(email, " ") {
+		return errors.New("email must not contain spaces")
+	}
+
+	// check if email domain is valid (eg. gmail.com or yahoo.com etc.)
+	parts := strings.Split(email, "@")
+	if len(parts) != 2 {
+		return errors.New("email must contain exactly one '@' symbol")
+	}
+	domain := parts[1]
+	if mxContains, err := net.LookupMX(domain); err != nil {
+		return errors.New("Error validating email domain: " + err.Error())
+	} else if len(mxContains) == 0 {
+		return errors.New("Error validating email domain: no MX records found for domain")
+	}
+
+	return nil
 }
-
 
 func ValidateUsername(username string) error {
 	// must not be empty and must be between 3 and 32 characters long
@@ -120,22 +116,23 @@ func ValidateUsername(username string) error {
 	return nil
 }
 
-
-func IsValidEmail(email string) error  {
+func VerifyEmail(email string) error {
 	if email != TempEmail {
 		return errors.New("you entered an invalid email")
 	}
+	return nil
 }
 
-func IsValidPassword(password string) error {
+func VerifyPassword(password string) error {
 	if password != TempPassword {
 		return errors.New("your password is incorrect")
 	}
+	return nil
 }
 
-func IsValidUsername(username string) error {
+func VerifyUsername(username string) error {
 	if username != TempUsername {
 		return errors.New("you ented an invalid username, please check again")
 	}
+	return nil
 }
-
