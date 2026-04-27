@@ -1,4 +1,35 @@
 {{ define "content" }}
+<div class="create-post-container">
+    <h1>Create a New Post</h1>
+    
+    <form action="/post/create" method="POST" class="post-form">
+        
+        <div class="form-group">
+            <label for="title">Title</label>
+            <input type="text" id="title" name="title" placeholder="Give your post a title" required>
+        </div>
 
+        <div class="form-group">
+            <label for="category">Category</label>
+            <select name="category" id="category">
+                <option value="General">Health</option>
+                <option value="Tech">Technology</option>
+                <option value="AI">Business</option>
+                <option value="DevOps">Agriculture</option>
+                <option value="DevOps">Other</option>
 
+            </select>
+        </div>
+
+        <div class="form-group">
+            <label for="content">Content</label>
+            <textarea id="content" name="content" rows="10" placeholder="What's on your mind?" required></textarea>
+        </div>
+
+        <div class="form-actions">
+            <button type="submit" class="btn-submit">Publish Post</button>
+            <a href="/" class="btn-cancel">Cancel</a>
+        </div>
+    </form>
+</div>
 {{ end }}
