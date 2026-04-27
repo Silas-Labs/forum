@@ -1,7 +1,7 @@
 package handlers
 
 import (
-	"fmt"
+
 	"html/template"
 	"net/http"
 

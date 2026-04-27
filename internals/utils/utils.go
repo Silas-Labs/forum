@@ -8,7 +8,7 @@ import (
 )
 
 const (
-	TempPassword = "password123"
+	TempPassword = "Password123"
 	TempUsername = "forumuser"
 	TempEmail    = "forumuser@gmail.com"
 )
