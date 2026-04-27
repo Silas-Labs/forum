@@ -1,24 +1,24 @@
-<!DOCTYPE html>
-<html lang="en">
-<head>
+{{ define "head" }}
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Document</title>
-    <link href="../static/css/register.css" rel="stylesheet"/>
-</head>
-<body>
+    <link href="/static/css/register.css" rel="stylesheet"/>
+{{ end }}
+
+{{ define "contents" }}
     <div class="main">
-        <form>
+        {{if .Error}}
+        <p style="color: red;">{{.Error}}</p>
+        {{end}}
+        <form method="POST" action="/register">
         <p class="title">Create Account
             <hr class="hr"/>
         </p>
-        <input type="email" id="email" placeholder="Email..." required/>
-        <input type="text" id="username" placeholder="Username..." required/>
-        <input type="password" id="password" placeholder="Password..." required/>
-        <input type="password" id="confirm_password" placeholder="Confirm Password..." required/>
+        <input type="email" name="email" id="email" placeholder="Email..." required/>
+        <input type="text" name="username" id="username" placeholder="Username..." required/>
+        <input type="password" name="password" id="password" placeholder="Password..." required/>
+        <input type="password" name="confirm_password" id="confirm_password" placeholder="Confirm Password..." required/>
         <input type="submit" value="Register" />
     </form>
-    <span>Already have an Account? <a href="login.html">Log in</a></span>
+    <span>Already have an Account? <a href="/login">Log in</a></span>
     </div>
-</body>
-</html>
+{{ end }}

@@ -1,45 +1,36 @@
-<!doctype html>
-<html lang="en">
-  <head>
+{{ define "head" }}
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>Forum Login</title>
-    <link rel="stylesheet" href="../../web/static/css/login.css" />
-  </head>
-  <body>
+    <link rel="stylesheet" href="/static/css/login.css" />
+{{ end }}
+
+{{ define "contents" }}
     <div class="gen-layout">
       <div class="main-login">
         <div class="login-head">
           <h2>Welcome to Forum</h2>
         </div>
 
-        <div class="login-form">
-          <form action="./index.html" class="form">
-            <div class="input-group">
-              <p>Email</p>
-              <input type="email" minlength="4" maxlength="25" placeholder="coman12e@gmail.com" required/>
-            </div>
-
-            <div class="input-group">
-              <p>Password</p>
-              <div class="input-wrapper">
-                <input type="password" id="password" minlength="6" placeholder="abc@123" required />
-                <img
-                  src="https://img.icons8.com/material-outlined/24/000000/visible.png"
-                  id="togglePassword"
-                  alt="toggle-eye"
-                />
-              </div>
-            </div>
-
-            <button type="submit">Login</button>
-          </form>
-
-          <div class="register-footer">
-            <span>New here? <a href="./register.html">Register Now!</a></span>
+      <div class="login-form">
+        {{if .Error}}
+        <p style="color: red;">{{.Error}}</p>
+        {{end}}
+        <form action="/login" method="POST" class="form">
+          <div>
+            <p>Email</p>
+            <input type="email" name="email" minlength="4" maxlength="25" required />
           </div>
-        </div>
+
+          <div>
+            <p>
+              password
+            </p>
+            <input type="password" name="password" minlength="6" required />
+          </div>
+          <button type="submit">Login</button>
+        </form>
+        <span>New here? <a href="/register">Register Now!</a></span>
       </div>
     </div>
-  </body>
-</html>
+    </div>
+{{ end }}
