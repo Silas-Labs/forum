@@ -3,7 +3,7 @@ package models
 import (
 	"time"
 
-	"forum/internals/utils"
+	"forum/pkg/utils"
 )
 
 type ResponseData struct {
