@@ -4,6 +4,7 @@ import (
 	"database/sql"
 	"forum/internals/models"
 	"forum/internals/services"
+	"forum/internals/utils"
 	"html/template"
 	"net/http"
 )
@@ -15,7 +16,7 @@ func CreatePostHandler(db *sql.DB) http.HandlerFunc {
 			return
 		}
 		newPost := models.Post{
-			UserID:   1, // placeholder
+			UserID:   utils.GenerateUUID(),
 			Title:    r.FormValue("title"),
 			Content:  r.FormValue("contents"),
 			Category: r.FormValue("category"),
@@ -54,8 +55,4 @@ func AllPostsHandler(db *sql.DB) http.HandlerFunc {
 		tmpl.Execute(w, data)
 
 	}
-}
-
-func All(w http.ResponseWriter, r *http.Request) {
-
 }

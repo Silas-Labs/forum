@@ -1,11 +1,13 @@
 package handlers
 
 import (
-	"fmt"
 	"html/template"
+	"time"
 	"net/http"
 
 	"forum/internals/utils"
+	"github.com/gofrs/uuid"
+	"forum/internals/models"
 )
 
 func LoginHandler(w http.ResponseWriter, r *http.Request) {
@@ -28,16 +30,21 @@ func LoginHandler(w http.ResponseWriter, r *http.Request) {
 			return
 		}
 
-		// Login successful
+		// Login successfull
+		cookie_id, _ := uuid.NewV4()
 		http.SetCookie(w, &http.Cookie{
 			Name:  "logged_in",
-			Value: "true",
+			Value: cookie_id.String(),
 			Path:  "/",
+			Expires: time.Now().Add(6 * time.Hour),
 		})
 		http.Redirect(w, r, "/", http.StatusSeeOther)
 		return
 	}
-	renderTemplate(w, "login", nil)
+
+	models.Data.IsLoggedIn = true
+	
+	renderTemplate(w, "login", models.Data)
 }
 
 func RegisterHandler(w http.ResponseWriter, r *http.Request) {
@@ -70,7 +77,8 @@ func RegisterHandler(w http.ResponseWriter, r *http.Request) {
 		http.Redirect(w, r, "/login", http.StatusSeeOther)
 		return
 	}
-	renderTemplate(w, "register", nil)
+
+	renderTemplate(w, "register", models.Data)
 }
 
 // Helper function to render templates to avoid code duplication

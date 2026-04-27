@@ -18,8 +18,6 @@ func main() {
 	}
 	defer db.Close()
 
-	fmt.Println("Database initialized successfully")
-
 	http.Handle("/static/", http.StripPrefix("/static/", http.FileServer(http.Dir("web/static/"))))
 	http.HandleFunc("/", handlers.HomeHandler)
 	http.HandleFunc("/login", handlers.LoginHandler)
