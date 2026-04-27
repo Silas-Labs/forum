@@ -5,6 +5,8 @@ import (
 	"net"
 	"strings"
 	"unicode"
+
+	"github.com/gofrs/uuid"
 )
 
 const (
@@ -135,4 +137,11 @@ func VerifyUsername(username string) error {
 		return errors.New("you ented an invalid username, please check again")
 	}
 	return nil
+}
+
+
+func GenerateUUID() string {
+	newUUID, _ := uuid.NewV4()
+
+	return newUUID.String()
 }
