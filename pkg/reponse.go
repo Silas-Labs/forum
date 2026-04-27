@@ -1,8 +1,8 @@
 package pkg
 
 import (
-	"net/http"
 	"encoding/json"
+	"net/http"
 )
 
 func DecodeJson(req *http.Request, data any) error {
