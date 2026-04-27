@@ -9,7 +9,7 @@ func CreatePost(db *sql.DB,post models.Post)error{
 
 
 	query:=`
-	INSERT INTO posts (user_id,title,content,category)
+	INSERT INTO posts (user_id,title,contents,category)
 	VALUES (?,?,?,?)
 
 	`
@@ -26,7 +26,7 @@ func CreatePost(db *sql.DB,post models.Post)error{
 
  func GetPosts(db *sql.DB)([]models.Post,error){
 	query :=`
-	SELECT P.id,p.user_id,p.title,p.content,p.category,p.created_at,u.username
+	SELECT P.id,p.user_id,p.title,p.contents,p.category,p.created_at,u.username
 	FROM posts p
 	JOIN users u ON p.user_id = u.id
 	ORDER BY p.created_at DESC
@@ -42,7 +42,7 @@ func CreatePost(db *sql.DB,post models.Post)error{
 
 	for rows.Next(){
 		var p models.Post
-		err := rows.Scan(&p.ID,&p.UserID,&p.Title,&p.Content,&p.Category,&p.CreatedAt,&p.Username)
+		err := rows.Scan(&p.ID,&p.UserID,&p.Title,&p.Contents,&p.Category,&p.CreatedAt,&p.Username)
 		if err !=nil{
 			return nil,err
 		}
