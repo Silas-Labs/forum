@@ -50,5 +50,5 @@ var Data = ResponseData{
 }
 
 var CurrentUser = User{
-	UserID: utils.GenerateID(),
+	UserID: utils.GenerateUUID(),
 }

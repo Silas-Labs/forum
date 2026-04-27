@@ -6,7 +6,7 @@ import (
 	"time"
 
 	"forum/internals/models"
-	"forum/internals/utils"
+	"forum/pkg/utils"
 	"github.com/gofrs/uuid"
 )
 
@@ -32,8 +32,7 @@ func LoginHandler(w http.ResponseWriter, r *http.Request) {
 
 		// Login successfull, populate user struct, cookie and redirect to home page
 		models.CurrentUser.Email = email
-		models.CurrentUser.Username = username
-		models.CurentUser.Password = password
+		models.CurrentUser.Password = password
 
 		cookie_id, _ := uuid.NewV4()
 		http.SetCookie(w, &http.Cookie{
