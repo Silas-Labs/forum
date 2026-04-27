@@ -139,7 +139,6 @@ func VerifyUsername(username string) error {
 	return nil
 }
 
-
 func GenerateUUID() string {
 	newUUID, _ := uuid.NewV4()
 
