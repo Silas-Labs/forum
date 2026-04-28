@@ -6,24 +6,37 @@
         
         <div class="form-group">
             <label for="title">Title</label>
-            <input type="text" id="title" name="title" placeholder="Give your post a title" required>
+            <input 
+                type="text" 
+                id="title" 
+                name="title" 
+                placeholder="Give your post a title" 
+                required 
+                maxlength="100"
+            >
         </div>
 
         <div class="form-group">
             <label for="category">Category</label>
-            <select name="category" id="category">
-                <option value="General">Health</option>
-                <option value="Tech">Technology</option>
-                <option value="AI">Business</option>
-                <option value="DevOps">Agriculture</option>
-                <option value="DevOps">Other</option>
-
+            <select name="category" id="category" required>
+                <option value="" disabled selected>Select a category</option>
+                <option value="Health">Health</option>
+                <option value="Technology">Technology</option>
+                <option value="Business">Business</option>
+                <option value="Agriculture">Agriculture</option>
+                <option value="Other">Other</option>
             </select>
         </div>
 
         <div class="form-group">
             <label for="content">Content</label>
-            <textarea id="content" name="content" rows="10" placeholder="What's on your mind?" required></textarea>
+            <textarea 
+                id="content" 
+                name="content" 
+                rows="10" 
+                placeholder="What's on your mind?" 
+                required
+            ></textarea>
         </div>
 
         <div class="form-actions">
