@@ -4,7 +4,7 @@ import (
 	"html/template"
 	"net/http"
 	"time"
-
+	"fmt"
 	"forum/internals/models"
 	"forum/pkg/utils"
 	"github.com/gofrs/uuid"
@@ -27,6 +27,7 @@ func LoginHandler(w http.ResponseWriter, r *http.Request) {
 				error = passwordErr.Error()
 			}
 			renderTemplate(w, "login", map[string]interface{}{"Error": error})
+			fmt.Println(emailErr, passwordErr)
 			return
 		}
 
@@ -36,18 +37,17 @@ func LoginHandler(w http.ResponseWriter, r *http.Request) {
 
 		cookie_id, _ := uuid.NewV4()
 		http.SetCookie(w, &http.Cookie{
-			Name:    models.CurrentUser.UserID,
+			Name:    "user_session",
 			Value:   cookie_id.String(),
 			Path:    "/",
 			Expires: time.Now().Add(6 * time.Hour),
 		})
+		fmt.Println("cookie set redirecting to home")
 		http.Redirect(w, r, "/", http.StatusSeeOther)
 		return
 	}
 
-	models.Data.IsLoggedIn = true
-
-	renderTemplate(w, "login", models.Data)
+	renderTemplate(w, "login", models.ResponseData{IsLoggedIn: false})
 }
 
 func RegisterHandler(w http.ResponseWriter, r *http.Request) {
@@ -81,7 +81,7 @@ func RegisterHandler(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 
-	renderTemplate(w, "register", models.Data)
+	renderTemplate(w, "register", models.ResponseData{IsLoggedIn: false})
 }
 
 // Helper function to render templates to avoid code duplication
@@ -103,5 +103,10 @@ func renderTemplate(w http.ResponseWriter, tmpl string, data interface{}) {
 }
 
 func HomeHandler(w http.ResponseWriter, r *http.Request) {
-	renderTemplate(w, "home", nil)
+	_, err := r.Cookie("user_session")
+	isLoggedIn := err == nil
+
+	data := models.ResponseData{IsLoggedIn: isLoggedIn}
+	renderTemplate(w, "home", data)
+	fmt.Println("in home")
 }
