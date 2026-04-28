@@ -11,23 +11,35 @@ import (
 
 func CreatePostHandler(db *sql.DB) http.HandlerFunc {
 	return func(w http.ResponseWriter, r *http.Request) {
-		if r.Method != http.MethodPost {
-			http.Error(w, "Method not allowed", http.StatusMethodNotAllowed)
+		// 1. If the user is just trying to VIEW the page (clicking the link)
+		if r.Method == http.MethodGet {
+			// Replace "post.html" with the correct path to your template
+			// Ensure you are using your template execution logic here
+			renderTemplate(w, "post.html", nil) 
 			return
 		}
-		newPost := models.Post{
-			UserID:   utils.GenerateUUID(),
-			Title:    r.FormValue("title"),
-			Content:  r.FormValue("contents"),
-			Category: r.FormValue("category"),
-		}
-		err := services.CreatePost(db, newPost)
 
-		if err != nil {
-			http.Error(w, "Could not save post", http.StatusInternalServerError)
+		// 2. If the user is SUBMITTING the form
+		if r.Method == http.MethodPost {
+			newPost := models.Post{
+				UserID:   utils.GenerateUUID(),
+				Title:    r.FormValue("title"),
+				Content:  r.FormValue("content"),
+				Category: r.FormValue("category"),
+			}
+
+			err := services.CreatePost(db, newPost)
+			if err != nil {
+				http.Error(w, "Could not save post", http.StatusInternalServerError)
+				return
+			}
+
+			http.Redirect(w, r, "/", http.StatusSeeOther)
 			return
 		}
-		http.Redirect(w, r, "/", http.StatusSeeOther)
+
+		// Catch-all for other methods
+		http.Error(w, "Method not allowed", http.StatusMethodNotAllowed)
 	}
 }
 
