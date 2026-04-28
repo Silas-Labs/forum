@@ -3,7 +3,7 @@ package models
 import (
 	"time"
 
-	"forum/internals/utils"
+	"forum/pkg/utils"
 )
 
 type ResponseData struct {
@@ -50,5 +50,5 @@ var Data = ResponseData{
 }
 
 var CurrentUser = User{
-	UserID: utils.GenerateID(),
+	UserID: utils.GenerateUUID(),
 }

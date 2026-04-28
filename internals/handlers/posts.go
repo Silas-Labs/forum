@@ -4,7 +4,7 @@ import (
 	"database/sql"
 	"forum/internals/models"
 	"forum/internals/services"
-	"forum/internals/utils"
+	"forum/pkg/utils"
 	"html/template"
 	"net/http"
 )
