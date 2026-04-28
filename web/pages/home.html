@@ -1,118 +1,122 @@
-{{ define "head" }}
+{{ define "base" }}
+<!DOCTYPE html>
+<html lang="en">
+<head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <link rel="stylesheet" href="../static/css/index.css">
+    <link rel="stylesheet" href="/static/css/index.css">
     <link rel="stylesheet"
         href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:opsz,wght,FILL,GRAD@20..48,100..700,0..1,-50..200&icon_names=search" />
-{{ end }}
 
-{{ define "contents" }}
-    <nav class="nav-bar-cont">
-        <div class="display-nav-bar">
-            <p class="logo">Forum</p>
+</head>
+<body>
+<nav class="nav-bar-cont">
+    <div class="display-nav-bar">
+        <p class="logo">Forum</p>
+        <div>
+            <input type="search" name="" class="search-input">
+        </div>
+        {{if .IsLoggedIn}}
+        <div class="user-profile-cont">
             <div>
-                <input type="search" name="" class="search-input">
-            </div>
-            <div class="display-btns">
-                <a href="/register">
-                    <button class="btn sign-up-btn">sign up</button>
-                </a>
-
-                <a href="/login">
-                    <button class="btn login-btn">login</button>
-                </a>
-
-            </div>
-            <div class="user-profile-cont">
-                <div>
-                    <div class="image-div">
-                        <p class="user-initial">M</p>
-                    </div>
-                    <p>Maxwel odongo</p>
+                <div class="image-div">
+                    <p class="user-initial">M</p>
                 </div>
-                <div class="logout-div">
-                    <img class="logout-icon" src="../static/icons/logout.png" alt="logout">
-                    <p>Logout</p>
-                </div>
+                <p>Maxwel odongo</p>
+            </div>
+            <div class="logout-div">
+                <img class="logout-icon" src="/static/icons/logout.png" alt="logout">
+                <p>Logout</p>
             </div>
         </div>
-    </nav>
-    <section class="main-content-cont">
-        <div class="left-bar-main-cont">
-            <p class="topics">Available Post Topics</p>
+        {{else}}
+        <div class="display-btns">
+            <a href="/register">
+                <button class="btn sign-up-btn">sign up</button>
+            </a>
+            <a href="/login">
+                <button class="btn login-btn">login</button>
+            </a>
+        </div>
+        {{end}}
+    </div>
+</nav>
+<section class="main-content-cont">
+    <div class="left-bar-main-cont">
+        <p class="topics">Available Post Topics</p>
+        <div>
+            <div class="single-sub-forum">
+                <p>Technology/IT</p>
+                <button class="btn-join">see more</button>
+            </div>
+            <div class="single-sub-forum">
+                <p>Social & Community</p>
+                <button class="btn-join">see more</button>
+            </div>
+            <div class="single-sub-forum">
+                <p>Health & Research</p>
+                <button class="btn-join">see more</button>
+            </div>
+            <div class="single-sub-forum">
+                <p>Business</p>
+                <button class="btn-join">see more</button>
+            </div>
+            <div class="single-sub-forum">
+                <p>Agriculture</p>
+                <button class="btn-join">see more</button>
+            </div>
+            <div class="single-sub-forum">
+                <p>Other</p>
+                <button class="btn-join">see more</button>
+            </div>
+        </div>
+    </div>
+    <div class="main-content-div">
+        <div></div>
+        <div class="post-main-cont">
+            <div class="user-post-profile">
+                <span style="border: 0.3rem solid var(--primary-color); border-radius: 50%; height: 4rem; width: 4rem; display: flex; align-items: center; justify-content: center;">
+                    <img class="user-post-image" src="/static/icons/maodongo.jpeg" alt="user image">
+                </span>
+                <div>
+                    <p class="username">Maxwel Odongo</p>
+                    <p>posted on 17th April 2026</p>
+                </div>
+            </div>
             <div>
-                <div class="single-sub-forum">
-                    <p>Technology/IT</p>
-                    <button class="btn-join">see more</button>
+                <p class="post-title">Daily motivations</p>
+                <p class="post-text">The world is a small place just look at it like an egg</p>
+            </div>
+            <div class="post-image-div">
+                <img class="post-image" src="/static/icons/ai-brain.jpg" alt="post image">
+            </div>
+            <div class="interactions">
+                <div class="interactions-elem">
+                    <img class="like" src="/static/icons/forum_16dp_999999_FILL0_wght400_GRAD0_opsz20.svg" alt="comment">
+                    <p class="number">45</p>
                 </div>
-                <div class="single-sub-forum">
-                    <p>Social & Community</p>
-                    <button class="btn-join">see more</button>
+                <div class="interactions-elem">
+                    <img class="like" src="/static/icons/thumb_up_16dp_999999_FILL0_wght400_GRAD0_opsz20.svg" alt="thumbs up">
+                    <p class="number">463</p>
                 </div>
-                <div class="single-sub-forum">
-                    <p>Health & Research</p>
-                    <button class="btn-join">see more</button>
-                </div>
-                <div class="single-sub-forum">
-                    <p>Business</p>
-                    <button class="btn-join">see more</button>
-                </div>
-                <div class="single-sub-forum">
-                    <p>Agriculture</p>
-                    <button class="btn-join">see more</button>
-                </div>
-                <div class="single-sub-forum">
-                    <p>Other</p>
-                    <button class="btn-join">see more</button>
+                 <div class="interactions-elem">
+                    <img class="like" src="/static/icons/thumb_down_16dp_999999_FILL0_wght400_GRAD0_opsz20.svg" alt="thumbs down">
+                    <p class="number">463</p>
                 </div>
             </div>
         </div>
-        <div class="main-content-div">
-            <div></div>
-            <div class="post-main-cont">
-                <div class="user-post-profile">
-                    <span style="border: 0.3rem solid var(--primary-color); border-radius: 50%; height: 4rem; width: 4rem; display: flex; align-items: center; justify-content: center;">
-                        <img class="user-post-image" src="../static/icons/maodongo.jpeg" alt="user image">
-
-                    </span>
-                    <div>
-                        <p class="username">Maxwel Odongo</p>
-                        <p>
-                            posted on 17th April 2026
-                        </p>
-                    </div>
-                </div>
-                <div>
-                    <p class="post-title">Daily motivations</p>
-                    <p class="post-text">The world is a small place just look at it like an egg</p>
-                </div>
-                <div class="post-image-div">
-                    <img class="post-image" src="../static/icons/ai-brain.jpg" alt="">
-                </div>
-                <div class="interactions">
-                    <div class="interactions-elem">
-                        <img class="like" src="../static/icons/icons8-comment(1).svg" alt="comment">
-                        <p class="number">45</p>
-                    </div>
-                    <div class="interactions-elem">
-                        <img  class="like" src="../static/icons/icons8-heart-24.png" alt="like">
-                        <p class="number">463</p>
-                    </div>
-                </div>
-            </div>
+    </div>
+    <div class="right-bar-main"></div>
+    <div class="right-bar-main">
+        <p class="filter-title">Ordered By</p>
+        <div class="filter-by">
+            <a href="/trending">Trending</a>
+            <a href="/">Latest post</a>
+            <a href="/most-liked">Most liked post</a>
+            <a href="/most-commented">Most commented post</a>
         </div>
-        <div class="right-bar-main"></div>
-        <div class="right-bar-main">
-{{ end }}
-            <p class="filter-title">Ordered By</p>
-            <div class="filter-by">
-                <a href="">Trending</a>
-                <a href="">Latest post</a>
-                <a href="">Most liked post</a>
-                <a href="">Most commented post</a>
-            </div>
-        </div>
-    </section>
+    </div>
+</section>
 </body>
-
 </html>
+{{end}}
