@@ -2,6 +2,8 @@ package models
 
 import (
 	"time"
+
+	"forum/pkg/utils"
 )
 
 type ResponseData struct {
@@ -45,4 +47,8 @@ type Like struct {
 
 var Data = ResponseData{
 	IsLoggedIn: false,
+}
+
+var CurrentUser = User{
+	UserID: utils.GenerateUUID(),
 }
