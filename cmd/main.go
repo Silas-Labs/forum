@@ -19,16 +19,6 @@ func main() {
 	}
 	defer db.Close()
 
-	fmt.Println("Initializing tables...")
-	DB.InitTables(db)
-
-	fmt.Println("Populating users...")
-	DB.AddUser(db)
-
-	fmt.Println("Retrieve users...")
-	DB.ViewUsers(db)
-
-
 	http.Handle("/static/", http.StripPrefix("/static/", http.FileServer(http.Dir("web/static/"))))
 	http.HandleFunc("/login", handlers.LoginHandler)
 	http.HandleFunc("/register", handlers.RegisterHandler)
