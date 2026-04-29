@@ -1,12 +1,13 @@
 package handlers
 
 import (
+	"fmt"
+	"forum/internals/models"
+	"forum/pkg/utils"
+	"github.com/gofrs/uuid"
 	"html/template"
 	"net/http"
-
-	"forum/internals/utils"
-	"github.com/gofrs/uuid"
-	"forum/internals/models"
+	"time"
 )
 
 func LoginHandler(w http.ResponseWriter, r *http.Request) {
@@ -36,9 +37,9 @@ func LoginHandler(w http.ResponseWriter, r *http.Request) {
 
 		cookie_id, _ := uuid.NewV4()
 		http.SetCookie(w, &http.Cookie{
-			Name:  "logged_in",
-			Value: cookie_id.String(),
-			Path:  "/",
+			Name:    "user_session",
+			Value:   cookie_id.String(),
+			Path:    "/",
 			Expires: time.Now().Add(6 * time.Hour),
 		})
 		fmt.Println("cookie set redirecting to home")
@@ -46,9 +47,7 @@ func LoginHandler(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 
-	models.Data.IsLoggedIn = true
-	
-	renderTemplate(w, "login", models.Data)
+	renderTemplate(w, "login", models.ResponseData{IsLoggedIn: false})
 }
 
 func RegisterHandler(w http.ResponseWriter, r *http.Request) {
@@ -83,6 +82,18 @@ func RegisterHandler(w http.ResponseWriter, r *http.Request) {
 	}
 
 	renderTemplate(w, "register", models.ResponseData{IsLoggedIn: false})
+}
+
+func Logout(w http.ResponseWriter, r *http.Request) {
+	http.SetCookie(w, &http.Cookie{
+		Name:    "user_session",
+		Value:   "",
+		Path:    "/",
+		MaxAge:  -1,
+		Expires: time.Unix(0, 0),
+	})
+	http.Redirect(w, r, "/", http.StatusSeeOther)
+	return
 }
 
 // Helper function to render templates to avoid code duplication
