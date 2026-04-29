@@ -49,27 +49,25 @@ func AddUser(db *sql.DB) {
 	fmt.Println(result.LastInsertId())
 }
 
-func ViewUsers(db *sql.DB){
-	viewUsers,err:= db.Prepare("SELECT * FROM USERS")
+func ViewUsers(db *sql.DB) {
+	viewUsers, err := db.Prepare("SELECT * FROM USERS")
 	if err != nil {
-		fmt.Println("Error retrieving user: ",err)
+		fmt.Println("Error retrieving user: ", err)
 		return
 	}
 	defer viewUsers.Close()
 	users, err := viewUsers.Query()
-
 	if err != nil {
 		fmt.Println("Error retrieving users: ", err)
 		return
 	}
-	for users.Next(){
+	for users.Next() {
 		fmt.Println(users)
 	}
-	
 }
 
 func AddComment(db *sql.DB) {
-	addComment, err := db.Prepare("INSERT INTO COMMENTS VALUES(?,'silas@ymail.com','ksilas','1234','')")
+	addComment, err := db.Prepare("INSERT INTO COMMENTS VALUES('?','?','?','?','?')")
 	if err != nil {
 		fmt.Println("Error adding comment: ", err)
 		return
@@ -83,4 +81,32 @@ func AddComment(db *sql.DB) {
 	fmt.Println(result.LastInsertId())
 }
 
+func AddPost(db *sql.DB) {
+	addPost, err := db.Prepare("INSERT INTO POST VALUES('?','?','?','?','?','?','?','?')")
+	if err != nil {
+		fmt.Println("Error adding post: ", err)
+		return
+	}
+	defer addPost.Close()
+	result, err := addPost.Exec(strconv.Itoa((rand.Int())))
+	if err != nil {
+		fmt.Println("Error creating table: ", err)
+		return
+	}
+	fmt.Println(result.LastInsertId())
+}
 
+func EditPost(db *sql.DB) {
+	editPost, err := db.Prepare("UPDATE POST SET postId=?, userid=?, title=?, content=? , category=?, createdAt=?, image=?, comments=? WHERE postid=?")
+	if err != nil {
+		fmt.Println("Error Editing post: ", err)
+		return
+	}
+	defer editPost.Close()
+	result, err := editPost.Exec(strconv.Itoa((rand.Int())))
+	if err != nil {
+		fmt.Println("Error editing post table: ", err)
+		return
+	}
+	fmt.Println(result.LastInsertId())
+}
