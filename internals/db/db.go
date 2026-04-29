@@ -48,3 +48,23 @@ func AddUser(db *sql.DB) {
 	}
 	fmt.Println(result.LastInsertId())
 }
+
+func ViewUsers(db *sql.DB){
+	viewUsers,err:= db.Prepare("SELECT * FROM USERS")
+	if err != nil {
+		fmt.Println("Error retrieving user: ",err)
+		return
+	}
+	defer viewUsers.Close()
+	users, err := viewUsers.Query()
+
+	if err != nil {
+		fmt.Println("Error retrieving users: ", err)
+		return
+	}
+	for users.Next(){
+		fmt.Println(users)
+	}
+	
+}
+
