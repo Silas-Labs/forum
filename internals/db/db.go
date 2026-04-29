@@ -81,6 +81,21 @@ func AddComment(db *sql.DB) {
 	fmt.Println(result.LastInsertId())
 }
 
+func EditComment(db *sql.DB) {
+	editComment, err := db.Prepare("UPDATE COMMENT SET commentId=?, userId=?, postId=?, content=?, createdAt=? WHERE commentId=?")
+	if err != nil {
+		fmt.Println("Error editing comment: ", err)
+		return
+	}
+	defer editComment.Close()
+	result, err := editComment.Exec(strconv.Itoa((rand.Int())))
+	if err != nil {
+		fmt.Println("Error editing comment: ", err)
+		return
+	}
+	fmt.Println(result.LastInsertId())
+}
+
 func AddPost(db *sql.DB) {
 	addPost, err := db.Prepare("INSERT INTO POST VALUES('?','?','?','?','?','?','?','?')")
 	if err != nil {
