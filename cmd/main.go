@@ -6,6 +6,7 @@ import (
 
 	"forum/internals/db"
 	"forum/internals/handlers"
+	"forum/internals/middleware"
 )
 
 func main() {
@@ -22,9 +23,10 @@ func main() {
 	http.HandleFunc("/", handlers.HomeHandler)
 	http.HandleFunc("/login", handlers.LoginHandler)
 	http.HandleFunc("/register", handlers.RegisterHandler)
+	http.HandleFunc("/logout", handlers.Logout)
 	http.HandleFunc("/post/create", handlers.CreatePostHandler(db))
 	http.HandleFunc("/posts", handlers.AllPostsHandler(db))
-	http.HandleFunc("/post-comment", handlers.PostComments)
+	http.HandleFunc("/post-comment", middleware.Authorize(handlers.PostComments))
 
 	fmt.Println("Server is running on http://localhost:8080")
 	http.ListenAndServe(":8080", nil)

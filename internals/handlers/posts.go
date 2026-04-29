@@ -15,7 +15,7 @@ func CreatePostHandler(db *sql.DB) http.HandlerFunc {
 		if r.Method == http.MethodGet {
 			// Replace "post.html" with the correct path to your template
 			// Ensure you are using your template execution logic here
-			renderTemplate(w, "post", nil) 
+			renderTemplate(w, "post", nil)
 			return
 		}
 
