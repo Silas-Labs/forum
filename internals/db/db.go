@@ -34,4 +34,17 @@ func InitTables(db *sql.DB) {
 	fmt.Println(result.RowsAffected())
 }
 
-
+func AddUser(db *sql.DB) {
+	addUser, err := db.Prepare("INSERT INTO USERS VALUES(?,'silas@ymail.com','ksilas','1234','')")
+	if err != nil {
+		fmt.Println("Error adding user: ", err)
+		return
+	}
+	defer addUser.Close()
+	result, err := addUser.Exec(strconv.Itoa((rand.Int())))
+	if err != nil {
+		fmt.Println("Error creating table: ", err)
+		return
+	}
+	fmt.Println(result.LastInsertId())
+}
