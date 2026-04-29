@@ -68,8 +68,19 @@ func ViewUsers(db *sql.DB){
 	
 }
 
-func AddPost(db *sql.DB) {
+func AddComment(db *sql.DB) {
+	addComment, err := db.Prepare("INSERT INTO COMMENTS VALUES(?,'silas@ymail.com','ksilas','1234','')")
+	if err != nil {
+		fmt.Println("Error adding comment: ", err)
+		return
+	}
+	defer addComment.Close()
+	result, err := addComment.Exec(strconv.Itoa((rand.Int())))
+	if err != nil {
+		fmt.Println("Error creating table: ", err)
+		return
+	}
+	fmt.Println(result.LastInsertId())
 }
 
-func AddComment(db *sql.DB) {
-}
+
