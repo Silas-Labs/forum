@@ -66,6 +66,21 @@ func ViewUsers(db *sql.DB) {
 	}
 }
 
+func EditUsers(db *sql.DB) {
+	editUser, err := db.Prepare("UPDATE USERS SET userId=?, email=?, username=?,password=?,profile=? WHERE userId=?")
+	if err != nil {
+		fmt.Println("Error updating user: ", err)
+		return
+	}
+	defer editUser.Close()
+	users, err := editUser.Exec()
+	if err != nil {
+		fmt.Println("Error retrieving users: ", err)
+		return
+	}
+	fmt.Println(users.RowsAffected())
+}
+
 func AddComment(db *sql.DB) {
 	addComment, err := db.Prepare("INSERT INTO COMMENTS VALUES('?','?','?','?','?')")
 	if err != nil {
