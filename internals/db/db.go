@@ -68,3 +68,8 @@ func ViewUsers(db *sql.DB){
 	
 }
 
+func AddPost(db *sql.DB) {
+}
+
+func AddComment(db *sql.DB) {
+}
