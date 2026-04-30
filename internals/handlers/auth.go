@@ -1,12 +1,15 @@
 package handlers
 
 import (
+	"database/sql"
+	"fmt"
+	"forum/internals/db"
+	"forum/internals/models"
+	"forum/pkg/utils"
 	"html/template"
 	"net/http"
 	"time"
-	"fmt"
-	"forum/internals/models"
-	"forum/pkg/utils"
+
 	"github.com/gofrs/uuid"
 )
 
@@ -50,7 +53,8 @@ func LoginHandler(w http.ResponseWriter, r *http.Request) {
 	renderTemplate(w, "login", models.ResponseData{IsLoggedIn: false})
 }
 
-func RegisterHandler(w http.ResponseWriter, r *http.Request) {
+func RegisterHandler(database *sql.DB) http.HandlerFunc {
+	return func(w http.ResponseWriter, r *http.Request){
 	if r.Method == "POST" {
 		email := r.FormValue("email")
 		username := r.FormValue("username")
@@ -76,6 +80,21 @@ func RegisterHandler(w http.ResponseWriter, r *http.Request) {
 			return
 		}
 
+		hashedPass, _ := utils.HashPass(password)
+
+		newuser := models.User{
+			Username : username,
+			Password: hashedPass,
+			Email: email,
+			UserID: utils.GenerateUUID(),
+			ProfilePicture: "",
+		}
+
+		db.AddUser(database,newuser)
+		
+		
+
+
 		// Registration successful (temp credentials)
 		http.Redirect(w, r, "/login", http.StatusSeeOther)
 		return
@@ -83,7 +102,7 @@ func RegisterHandler(w http.ResponseWriter, r *http.Request) {
 
 	renderTemplate(w, "register", models.ResponseData{IsLoggedIn: false})
 }
-
+}
 // Helper function to render templates to avoid code duplication
 func renderTemplate(w http.ResponseWriter, tmpl string, data interface{}) {
 	// You must parse the base and the specific page together
