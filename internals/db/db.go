@@ -34,6 +34,8 @@ func InitTables(db *sql.DB) {
 	fmt.Println(result.RowsAffected())
 }
 
+// User Start
+
 func AddUser(db *sql.DB) {
 	addUser, err := db.Prepare("INSERT INTO USERS VALUES(?,'silas@ymail.com','ksilas','1234','')")
 	if err != nil {
@@ -81,6 +83,9 @@ func EditUsers(db *sql.DB) {
 	fmt.Println(users.RowsAffected())
 }
 
+//End User
+
+//Comment start
 func AddComment(db *sql.DB) {
 	addComment, err := db.Prepare("INSERT INTO COMMENTS VALUES('?','?','?','?','?')")
 	if err != nil {
@@ -91,6 +96,21 @@ func AddComment(db *sql.DB) {
 	result, err := addComment.Exec(strconv.Itoa((rand.Int())))
 	if err != nil {
 		fmt.Println("Error creating table: ", err)
+		return
+	}
+	fmt.Println(result.LastInsertId())
+}
+
+func ViewComment(db *sql.DB) {
+	viewComment, err := db.Prepare("SELECT * FROM COMMENT")
+	if err != nil {
+		fmt.Println("Error editing comment: ", err)
+		return
+	}
+	defer viewComment.Close()
+	result, err := viewComment.Exec(strconv.Itoa((rand.Int())))
+	if err != nil {
+		fmt.Println("Error editing comment: ", err)
 		return
 	}
 	fmt.Println(result.LastInsertId())
@@ -111,6 +131,10 @@ func EditComment(db *sql.DB) {
 	fmt.Println(result.LastInsertId())
 }
 
+//Comment End
+
+
+//Post start
 func AddPost(db *sql.DB) {
 	addPost, err := db.Prepare("INSERT INTO POST VALUES('?','?','?','?','?','?','?','?')")
 	if err != nil {
@@ -126,6 +150,7 @@ func AddPost(db *sql.DB) {
 	fmt.Println(result.LastInsertId())
 }
 
+
 func EditPost(db *sql.DB) {
 	editPost, err := db.Prepare("UPDATE POST SET postId=?, userid=?, title=?, content=? , category=?, createdAt=?, image=?, comments=? WHERE postid=?")
 	if err != nil {
@@ -140,3 +165,5 @@ func EditPost(db *sql.DB) {
 	}
 	fmt.Println(result.LastInsertId())
 }
+
+//Post End
