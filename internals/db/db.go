@@ -151,6 +151,21 @@ func AddPost(db *sql.DB) {
 }
 
 
+func ViewPost(db *sql.DB) {
+	viewPost, err := db.Prepare("SELECT * FROM POST")
+	if err != nil {
+		fmt.Println("Error Editing post: ", err)
+		return
+	}
+	defer viewPost.Close()
+	result, err := viewPost.Exec(strconv.Itoa((rand.Int())))
+	if err != nil {
+		fmt.Println("Error editing post table: ", err)
+		return
+	}
+	fmt.Println(result.LastInsertId())
+}
+
 func EditPost(db *sql.DB) {
 	editPost, err := db.Prepare("UPDATE POST SET postId=?, userid=?, title=?, content=? , category=?, createdAt=?, image=?, comments=? WHERE postid=?")
 	if err != nil {
