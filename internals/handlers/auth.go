@@ -3,12 +3,13 @@ package handlers
 import (
 	"database/sql"
 	"fmt"
-	"forum/internals/db"
-	"forum/internals/models"
-	"forum/pkg/utils"
 	"html/template"
 	"net/http"
 	"time"
+
+	"forum/internals/db"
+	"forum/internals/models"
+	"forum/pkg/utils"
 
 	"github.com/gofrs/uuid"
 )
@@ -54,55 +55,56 @@ func LoginHandler(w http.ResponseWriter, r *http.Request) {
 }
 
 func RegisterHandler(database *sql.DB) http.HandlerFunc {
-	return func(w http.ResponseWriter, r *http.Request){
-	if r.Method == "POST" {
-		email := r.FormValue("email")
-		username := r.FormValue("username")
-		password := r.FormValue("password")
-		confirmPassword := r.FormValue("confirm_password")
+	return func(w http.ResponseWriter, r *http.Request) {
+		println(r.Method)
+		if r.Method == "POST" {
+			email := r.FormValue("email")
+			username := r.FormValue("username")
+			password := r.FormValue("password")
+			confirmPassword := r.FormValue("confirm_password")
 
-		// Validate input format
-		if err := utils.ValidateEmail(email); err != nil {
-			renderTemplate(w, "register", map[string]interface{}{"Error": err.Error()})
+			// Validate input format
+			if err := utils.ValidateEmail(email); err != nil {
+				renderTemplate(w, "register", map[string]interface{}{"Error": err.Error()})
+				return
+			}
+			if err := utils.ValidateUsername(username); err != nil {
+				renderTemplate(w, "register", map[string]interface{}{"Error": err.Error()})
+				return
+			}
+			if err := utils.ValidatePassword(password); err != nil {
+				renderTemplate(w, "register", map[string]interface{}{"Error": err.Error()})
+				return
+			}
+
+			if password != confirmPassword {
+				renderTemplate(w, "register", map[string]interface{}{"Error": "Passwords do not match"})
+				return
+			}
+
+			hashedPass, _ := utils.HashPass(password)
+
+			newuser := models.User{
+				Username:       username,
+				Password:       hashedPass,
+				Email:          email,
+				UserID:         utils.GenerateUUID(),
+				ProfilePicture: "",
+			}
+
+			fmt.Println(newuser)
+
+			db.AddUser(database, newuser)
+
+			// Registration successful (temp credentials)
+			http.Redirect(w, r, "/login", http.StatusSeeOther)
 			return
 		}
-		if err := utils.ValidateUsername(username); err != nil {
-			renderTemplate(w, "register", map[string]interface{}{"Error": err.Error()})
-			return
-		}
-		if err := utils.ValidatePassword(password); err != nil {
-			renderTemplate(w, "register", map[string]interface{}{"Error": err.Error()})
-			return
-		}
 
-		if password != confirmPassword {
-			renderTemplate(w, "register", map[string]interface{}{"Error": "Passwords do not match"})
-			return
-		}
-
-		hashedPass, _ := utils.HashPass(password)
-
-		newuser := models.User{
-			Username : username,
-			Password: hashedPass,
-			Email: email,
-			UserID: utils.GenerateUUID(),
-			ProfilePicture: "",
-		}
-
-		db.AddUser(database,newuser)
-		
-		
-
-
-		// Registration successful (temp credentials)
-		http.Redirect(w, r, "/login", http.StatusSeeOther)
-		return
+		//renderTemplate(w, "login", models.ResponseData{IsLoggedIn: false})
 	}
+}
 
-	renderTemplate(w, "register", models.ResponseData{IsLoggedIn: false})
-}
-}
 // Helper function to render templates to avoid code duplication
 func renderTemplate(w http.ResponseWriter, tmpl string, data interface{}) {
 	// You must parse the base and the specific page together
