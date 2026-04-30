@@ -3,6 +3,7 @@ package db
 import (
 	"database/sql"
 	"fmt"
+	"forum/internals/models"
 	"math/rand"
 	"strconv"
 
@@ -36,14 +37,14 @@ func InitTables(db *sql.DB) {
 
 // User Start
 
-func AddUser(db *sql.DB) {
-	addUser, err := db.Prepare("INSERT INTO USERS VALUES(?,'silas@ymail.com','ksilas','1234','')")
+func AddUser(db *sql.DB, user models.User) {
+	addUser, err := db.Prepare("INSERT INTO USERS VALUES(?,?,?,?,?)")
 	if err != nil {
 		fmt.Println("Error adding user: ", err)
 		return
 	}
 	defer addUser.Close()
-	result, err := addUser.Exec(strconv.Itoa((rand.Int())))
+	result, err := addUser.Exec(user.UserID, user.Email,user.Username,user.Password,user.ProfilePicture)
 	if err != nil {
 		fmt.Println("Error creating table: ", err)
 		return
