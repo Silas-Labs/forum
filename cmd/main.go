@@ -21,11 +21,10 @@ func main() {
 
 	http.Handle("/static/", http.StripPrefix("/static/", http.FileServer(http.Dir("web/static/"))))
 	http.HandleFunc("/login", handlers.LoginHandler)
-	http.HandleFunc("/register", handlers.RegisterHandler)
+	http.HandleFunc("/register", handlers.RegisterHandler(db))
 	http.HandleFunc("/post/create", handlers.CreatePostHandler(db))
 	http.HandleFunc("/posts", handlers.AllPostsHandler(db))
 	http.HandleFunc("/", handlers.HomeHandler)
-	
 
 	fmt.Println("Server is running on http://localhost:8080")
 	http.ListenAndServe(":8080", nil)
