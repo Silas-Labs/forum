@@ -69,7 +69,7 @@ func ViewUsers(db *sql.DB) {
 	}
 }
 
-func EditUsers(db *sql.DB) {
+func EditUsers(db *sql.DB, user models.User) {
 	editUser, err := db.Prepare("UPDATE USERS SET userId=?, email=?, username=?,password=?,profile=? WHERE userId=?")
 	if err != nil {
 		fmt.Println("Error updating user: ", err)
@@ -87,14 +87,14 @@ func EditUsers(db *sql.DB) {
 //End User
 
 //Comment start
-func AddComment(db *sql.DB) {
-	addComment, err := db.Prepare("INSERT INTO COMMENTS VALUES('?','?','?','?','?')")
+func AddComment(db *sql.DB, comment models.Comment) {
+	addComment, err := db.Prepare("INSERT INTO COMMENTS(commentId,userId,postId,content,createdAt) VALUES('?','?','?','?','?')")
 	if err != nil {
 		fmt.Println("Error adding comment: ", err)
 		return
 	}
 	defer addComment.Close()
-	result, err := addComment.Exec(strconv.Itoa((rand.Int())))
+	result, err := addComment.Exec(comment.CommentID,comment.UserID, comment.PostID, comment.Content, comment.CreatedAt)
 	if err != nil {
 		fmt.Println("Error creating table: ", err)
 		return
