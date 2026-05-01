@@ -2,7 +2,6 @@ package utils
 
 import (
 	"errors"
-	"net"
 	"strings"
 	"unicode"
 
@@ -91,12 +90,12 @@ func ValidateEmail(email string) error {
 	if len(parts) != 2 {
 		return errors.New("email must contain exactly one '@' symbol")
 	}
-	domain := parts[1]
+	/*domain := parts[1]
 	if mxContains, err := net.LookupMX(domain); err != nil {
 		return errors.New("Error validating email domain: " + err.Error())
 	} else if len(mxContains) == 0 {
 		return errors.New("Error validating email domain: no MX records found for domain")
-	}
+	}*/
 
 	return nil
 }
