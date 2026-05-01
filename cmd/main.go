@@ -21,7 +21,7 @@ func main() {
 	defer db.Close()
 
 	http.Handle("/static/", http.StripPrefix("/static/", http.FileServer(http.Dir("web/static/"))))
-	http.HandleFunc("/login", handlers.LoginHandler)
+	http.HandleFunc("/login", handlers.LoginHandler(db))
 	http.HandleFunc("/register", handlers.RegisterHandler(db))
 	http.HandleFunc("/post/create", handlers.CreatePostHandler(db))
 	http.HandleFunc("/posts", handlers.AllPostsHandler(db))
