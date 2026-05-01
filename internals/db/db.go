@@ -4,8 +4,6 @@ import (
 	"database/sql"
 	"fmt"
 	"forum/internals/models"
-	"math/rand"
-	"strconv"
 
 	_ "github.com/mattn/go-sqlite3"
 )
@@ -44,7 +42,7 @@ func AddUser(db *sql.DB, user models.User) {
 		return
 	}
 	defer addUser.Close()
-	result, err := addUser.Exec(user.UserID, user.Email,user.Username,user.Password,user.ProfilePicture)
+	result, err := addUser.Exec(user.UserID, user.Email, user.Username, user.Password, user.ProfilePicture)
 	if err != nil {
 		fmt.Println("Error creating table: ", err)
 		return
@@ -86,7 +84,7 @@ func EditUsers(db *sql.DB, user models.User) {
 
 //End User
 
-//Comment start
+// Comment start
 func AddComment(db *sql.DB, comment models.Comment) {
 	addComment, err := db.Prepare("INSERT INTO COMMENTS(commentId,userId,postId,content,createdAt) VALUES('?','?','?','?','?')")
 	if err != nil {
@@ -94,7 +92,7 @@ func AddComment(db *sql.DB, comment models.Comment) {
 		return
 	}
 	defer addComment.Close()
-	result, err := addComment.Exec(comment.CommentID,comment.UserID, comment.PostID, comment.Content, comment.CreatedAt)
+	result, err := addComment.Exec(comment.CommentID, comment.UserID, comment.PostID, comment.Content, comment.CreatedAt)
 	if err != nil {
 		fmt.Println("Error creating table: ", err)
 		return
@@ -119,14 +117,14 @@ func ViewComment(db *sql.DB) {
 	}
 }
 
-func EditComment(db *sql.DB,comment models.Comment) {
+func EditComment(db *sql.DB, comment models.Comment) {
 	editComment, err := db.Prepare("UPDATE COMMENT SET commentId=?, userId=?, postId=?, content=?, createdAt=? WHERE commentId=?")
 	if err != nil {
 		fmt.Println("Error editing comment: ", err)
 		return
 	}
 	defer editComment.Close()
-	result, err := editComment.Exec(comment.CommentID,comment.UserID, comment.PostID, comment.Content, comment.CreatedAt)
+	result, err := editComment.Exec(comment.CommentID, comment.UserID, comment.PostID, comment.Content, comment.CreatedAt)
 	if err != nil {
 		fmt.Println("Error editing comment: ", err)
 	}
@@ -135,8 +133,7 @@ func EditComment(db *sql.DB,comment models.Comment) {
 
 //Comment End
 
-
-//Post start
+// Post start
 func AddPost(db *sql.DB, post models.Post) {
 	addPost, err := db.Prepare("INSERT INTO POST(postId, userid, title, content, category, createdAt, image, comments) VALUES('?','?','?','?','?','?','?','?')")
 	if err != nil {
@@ -144,14 +141,13 @@ func AddPost(db *sql.DB, post models.Post) {
 		return
 	}
 	defer addPost.Close()
-	result, err := addPost.Exec(post.PostID,post.UserID,post.Title, post.Content, post.Category,post.CreatedAt, post.Image, post.Comments)
+	result, err := addPost.Exec(post.PostID, post.UserID, post.Title, post.Content, post.Category, post.CreatedAt, post.Image, post.Comments)
 	if err != nil {
 		fmt.Println("Error creating table: ", err)
 		return
 	}
 	fmt.Println(result.LastInsertId())
 }
-
 
 func ViewPost(db *sql.DB) {
 	viewPost, err := db.Prepare("SELECT * FROM POST")
@@ -166,7 +162,7 @@ func ViewPost(db *sql.DB) {
 		return
 	}
 
-	for posts.Next(){
+	for posts.Next() {
 		fmt.Println(posts)
 	}
 }
@@ -178,7 +174,7 @@ func EditPost(db *sql.DB, post models.Post) {
 		return
 	}
 	defer editPost.Close()
-	result, err := editPost.Exec(post.PostID,post.UserID,post.Title, post.Content, post.Category,post.CreatedAt, post.Image, post.Comments)
+	result, err := editPost.Exec(post.PostID, post.UserID, post.Title, post.Content, post.Category, post.CreatedAt, post.Image, post.Comments)
 	if err != nil {
 		fmt.Println("Error editing post table: ", err)
 		return
