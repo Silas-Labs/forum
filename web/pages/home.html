@@ -25,8 +25,10 @@
                 <p>Maxwel odongo</p>
             </div>
             <div class="logout-div">
-                <img class="logout-icon" src="/static/icons/logout.png" alt="logout">
+                <a href="/logout">
+                    <img class="logout-icon" src="/static/icons/logout.png" alt="logout">
                 <p>Logout</p>
+                </a>
             </div>
         </div>
         {{else}}
@@ -104,6 +106,10 @@
                     <p class="number">463</p>
                 </div>
             </div>
+            <form action="/post-comment" method="POST" class="my-comment-div">
+                <input class="comment-input" type="text" value="comment" name="comment" placeholder="write a comment....." required>
+                <button class="b-submit" type="submit">submit</button>
+            </form>
         </div>
     </div>
     <div class="right-bar-main"></div>

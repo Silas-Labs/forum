@@ -6,6 +6,7 @@ import (
 
 	DB "forum/internals/db"
 	"forum/internals/handlers"
+	"forum/internals/middleware"
 )
 
 func main() {
@@ -21,11 +22,13 @@ func main() {
 	defer db.Close()
 
 	http.Handle("/static/", http.StripPrefix("/static/", http.FileServer(http.Dir("web/static/"))))
-	http.HandleFunc("/login", handlers.LoginHandler(db))
-	http.HandleFunc("/register", handlers.RegisterHandler(db))
+	http.HandleFunc("/", handlers.HomeHandler)
+	http.HandleFunc("/login", handlers.LoginHandler)
+	http.HandleFunc("/register", handlers.RegisterHandler)
+	http.HandleFunc("/logout", handlers.Logout)
 	http.HandleFunc("/post/create", handlers.CreatePostHandler(db))
 	http.HandleFunc("/posts", handlers.AllPostsHandler(db))
-	http.HandleFunc("/", handlers.HomeHandler)
+	http.HandleFunc("/post-comment", middleware.Authorize(handlers.PostComments))
 
 	fmt.Println("Server is running on http://localhost:8080")
 	http.ListenAndServe(":8080", nil)

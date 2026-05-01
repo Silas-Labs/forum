@@ -1,6 +1,7 @@
 package handlers
 
 import (
+<<<<<<< HEAD
 	"database/sql"
 	"fmt"
 	"html/template"
@@ -8,10 +9,16 @@ import (
 	"time"
 
 	DB "forum/internals/db"
+=======
+	"fmt"
+>>>>>>> master
 	"forum/internals/models"
 	"forum/pkg/utils"
 
 	"github.com/gofrs/uuid"
+	"html/template"
+	"net/http"
+	"time"
 )
 
 func LoginHandler(db *sql.DB) http.HandlerFunc {
@@ -122,6 +129,18 @@ func RegisterHandler(database *sql.DB) http.HandlerFunc {
 			return
 		}
 	}
+}
+
+func Logout(w http.ResponseWriter, r *http.Request) {
+	http.SetCookie(w, &http.Cookie{
+		Name:    "user_session",
+		Value:   "",
+		Path:    "/",
+		MaxAge:  -1,
+		Expires: time.Unix(0, 0),
+	})
+	http.Redirect(w, r, "/", http.StatusSeeOther)
+	return
 }
 
 // Helper function to render templates to avoid code duplication

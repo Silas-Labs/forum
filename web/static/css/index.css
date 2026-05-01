@@ -28,11 +28,8 @@
 }
 
 .btn {
-    padding: 0.7rem 3rem;
+    padding: 0.5rem 2rem;
     border-radius: 0.4rem;
-    font-size: 1.1rem;
-    font-weight: bold;
-
 }
 
 .btn:hover {
@@ -41,11 +38,12 @@
 
 .login-btn {
     background-color: var(--primary-color);
+    font-weight: bold;
     color: #fff;
 }
 
 .search-input {
-    padding: 0.6rem 2.4rem;
+    padding: 0.4rem 2.4rem;
     border-radius: 0.4rem;
     width: 35rem;
     border: 0.1rem solid silver;
@@ -71,6 +69,7 @@
 .sign-up-btn {
     background-color: #fff;
     border: 0.1rem solid silver;
+    font-weight: bold;
 }
 
 .sign-up-btn:hover {
@@ -81,8 +80,8 @@
 .user-initial {
     padding: 0.5rem;
     text-align: center;
-    font-weight: bold;
-    font-size: 2.3rem;
+    font-weight: bolder;
+    font-size: 1.4rem;
     border-radius: 50%;
 }
 
@@ -90,8 +89,8 @@
     display: flex;
     align-items: center;
     justify-content: center;
-    width: 3.5rem;
-    height: 3.5rem;
+    width: 2.5rem;
+    height: 2.5rem;
     border:0.2rem solid var(--primary-color);
     border-radius: 50%;
 }
@@ -238,11 +237,30 @@
     padding-bottom: 2rem;
 }
 
+.comment-input {
+    outline-color: silver;
+    width: 60%;
+    border: 0.1rem solid silver;
+    border-radius: 0.4rem;
+    padding: 0.3rem 0.5rem;
+}
+
+.b-submit {
+    padding: 0.3rem 1rem;
+    border-radius: 0.4rem;
+    background-color: black;
+    color: #fff;
+}
+
 @media (max-width: 780px) {
  .nav-bar-cont {
     flex-direction: column;
  }
  .display-nav-bar {
     flex-direction: column;
+ }
+ .main-content-cont {
+    flex-direction: column;
+    padding: 0.4rem 2rem;
  }
 }
