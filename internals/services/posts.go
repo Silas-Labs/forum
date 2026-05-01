@@ -2,9 +2,11 @@ package services
 
 import (
 	"database/sql"
+	"fmt"
 	"forum/internals/models"
 )
 
+/*
 func CreatePost(db *sql.DB, post models.Post) error {
 
 	query := `
@@ -47,3 +49,55 @@ func GetPosts(db *sql.DB) ([]models.Post, error) {
 	}
 	return posts, nil
 }
+*/
+
+// Post start
+func AddPost(db *sql.DB, post models.Post) {
+	addPost, err := db.Prepare("INSERT INTO POST(postId, userid, title, content, category, createdAt, image, comments) VALUES('?','?','?','?','?','?','?','?')")
+	if err != nil {
+		fmt.Println("Error adding post: ", err)
+		return
+	}
+	defer addPost.Close()
+	result, err := addPost.Exec(post.PostID, post.UserID, post.Title, post.Content, post.Category, post.CreatedAt, post.Image, post.Comments)
+	if err != nil {
+		fmt.Println("Error creating table: ", err)
+		return
+	}
+	fmt.Println(result.LastInsertId())
+}
+
+func ViewPost(db *sql.DB) {
+	viewPost, err := db.Prepare("SELECT * FROM POST")
+	if err != nil {
+		fmt.Println("Error Editing post: ", err)
+		return
+	}
+	defer viewPost.Close()
+	posts, err := viewPost.Query()
+	if err != nil {
+		fmt.Println("Error editing post table: ", err)
+		return
+	}
+
+	for posts.Next() {
+		fmt.Println(posts)
+	}
+}
+
+func EditPost(db *sql.DB, post models.Post) {
+	editPost, err := db.Prepare("UPDATE POST SET postId=?, userid=?, title=?, content=? , category=?, createdAt=?, image=?, comments=? WHERE postid=?")
+	if err != nil {
+		fmt.Println("Error Editing post: ", err)
+		return
+	}
+	defer editPost.Close()
+	result, err := editPost.Exec(post.PostID, post.UserID, post.Title, post.Content, post.Category, post.CreatedAt, post.Image, post.Comments)
+	if err != nil {
+		fmt.Println("Error editing post table: ", err)
+		return
+	}
+	fmt.Println(result.LastInsertId())
+}
+
+//Post End
