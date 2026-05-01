@@ -1,6 +1,7 @@
 package db
 
 import (
+	"errors"
 	"database/sql"
 	"fmt"
 	"forum/internals/models"
@@ -98,19 +99,18 @@ func InitTables(db *sql.DB) {
 
 // User Start
 
-func AddUser(db *sql.DB, user models.User) {
+func AddUser(db *sql.DB, user models.User) error {
 	addUser, err := db.Prepare("INSERT INTO USERS VALUES(?,?,?,?,?)")
 	if err != nil {
-		fmt.Println("Error adding user: ", err)
-		return
+		return errors.New("Error adding user: " + err.Error())
 	}
 	defer addUser.Close()
 	result, err := addUser.Exec(user.UserID, user.Email, user.Username, user.Password, user.ProfilePicture)
 	if err != nil {
-		fmt.Println("Error creating table: ", err)
-		return
+		return errors.New("Error adding user: " + err.Error())
 	}
 	fmt.Println(result.LastInsertId())
+	return nil
 }
 
 func GetUser(db *sql.DB, email string) (*User, error) {
