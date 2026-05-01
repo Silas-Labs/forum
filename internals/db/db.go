@@ -119,14 +119,14 @@ func ViewComment(db *sql.DB) {
 	}
 }
 
-func EditComment(db *sql.DB) {
+func EditComment(db *sql.DB,comment models.Comment) {
 	editComment, err := db.Prepare("UPDATE COMMENT SET commentId=?, userId=?, postId=?, content=?, createdAt=? WHERE commentId=?")
 	if err != nil {
 		fmt.Println("Error editing comment: ", err)
 		return
 	}
 	defer editComment.Close()
-	result, err := editComment.Exec(strconv.Itoa((rand.Int())))
+	result, err := editComment.Exec(comment.CommentID,comment.UserID, comment.PostID, comment.Content, comment.CreatedAt)
 	if err != nil {
 		fmt.Println("Error editing comment: ", err)
 		return
