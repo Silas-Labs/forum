@@ -171,14 +171,14 @@ func ViewPost(db *sql.DB) {
 	}
 }
 
-func EditPost(db *sql.DB) {
+func EditPost(db *sql.DB, post models.Post) {
 	editPost, err := db.Prepare("UPDATE POST SET postId=?, userid=?, title=?, content=? , category=?, createdAt=?, image=?, comments=? WHERE postid=?")
 	if err != nil {
 		fmt.Println("Error Editing post: ", err)
 		return
 	}
 	defer editPost.Close()
-	result, err := editPost.Exec(strconv.Itoa((rand.Int())))
+	result, err := editPost.Exec(post.PostID,post.UserID,post.Title, post.Content, post.Category,post.CreatedAt, post.Image, post.Comments)
 	if err != nil {
 		fmt.Println("Error editing post table: ", err)
 		return
