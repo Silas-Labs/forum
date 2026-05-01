@@ -56,7 +56,6 @@ func LoginHandler(w http.ResponseWriter, r *http.Request) {
 
 func RegisterHandler(database *sql.DB) http.HandlerFunc {
 	return func(w http.ResponseWriter, r *http.Request) {
-		println(r.Method)
 		if r.Method == "POST" {
 			email := r.FormValue("email")
 			username := r.FormValue("username")
@@ -99,9 +98,13 @@ func RegisterHandler(database *sql.DB) http.HandlerFunc {
 			// Registration successful (temp credentials)
 			http.Redirect(w, r, "/login", http.StatusSeeOther)
 			return
-		}
-
-		//renderTemplate(w, "login", models.ResponseData{IsLoggedIn: false})
+		} else if r.Method == "GET"{
+			renderTemplate(w, "register", models.ResponseData{IsLoggedIn: false})
+			return
+	} else {
+		w.WriteHeader(http.StatusMethodNotAllowed)
+		return 
+	}
 	}
 }
 
