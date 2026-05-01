@@ -109,12 +109,14 @@ func ViewComment(db *sql.DB) {
 		return
 	}
 	defer viewComment.Close()
-	result, err := viewComment.Exec(strconv.Itoa((rand.Int())))
+	comments, err := viewComment.Query()
 	if err != nil {
-		fmt.Println("Error editing comment: ", err)
+		fmt.Println("Error retrieving users: ", err)
 		return
 	}
-	fmt.Println(result.LastInsertId())
+	for comments.Next() {
+		fmt.Println(comments)
+	}
 }
 
 func EditComment(db *sql.DB) {
