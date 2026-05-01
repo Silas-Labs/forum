@@ -36,17 +36,23 @@ func LoginHandler(db *sql.DB) http.HandlerFunc {
 				return
 			}*/
 
+			//get user from db
 			user, err := DB.GetUser(db, email)
 			if err != nil {
 				fmt.Println("Error fetching user", err)
 				return
 			}
 
-			fmt.Printf("UserId:%v Email: %v\tPassword: %v\n",user.UserId, user.Email, user.Password)
+			//compare password and hash
+			if !utils.ComparePass(password, user.Password) {
+				error := "Incorrect username or password"
+				renderTemplate(w, "login", map[string]any{"Error": error})
+				return
+			}
 
 			// Login successfull, populate user struct, cookie and redirect to home page
-			models.CurrentUser.Email = email
-			models.CurrentUser.Password = password
+			models.CurrentUser.Email = user.Email
+			models.CurrentUser.Password = user.Password
 
 			cookie_id, _ := uuid.NewV4()
 			http.SetCookie(w, &http.Cookie{
