@@ -7,51 +7,61 @@ import (
 	"net/http"
 	"time"
 
-	"forum/internals/db"
+	DB "forum/internals/db"
 	"forum/internals/models"
 	"forum/pkg/utils"
 
 	"github.com/gofrs/uuid"
 )
 
-func LoginHandler(w http.ResponseWriter, r *http.Request) {
-	if r.Method == "POST" {
-		email := r.FormValue("email")
-		password := r.FormValue("password")
+func LoginHandler(db *sql.DB) http.HandlerFunc {
+	return func(w http.ResponseWriter, r *http.Request) {
+		if r.Method == "POST" {
+			email := r.FormValue("email")
+			password := r.FormValue("password")
 
-		// Validate using temp credentials
-		emailErr := utils.VerifyEmail(email)
-		passwordErr := utils.VerifyPassword(password)
+			// Validate using temp credentials
+			//emailErr := utils.VerifyEmail(email)
+			//passwordErr := utils.VerifyPassword(password)
 
-		if emailErr != nil || passwordErr != nil {
-			error := "Invalid credentials"
-			if emailErr != nil {
-				error = emailErr.Error()
-			} else if passwordErr != nil {
-				error = passwordErr.Error()
+			/*if emailErr != nil || passwordErr != nil {
+				error := "Invalid credentials"
+				if emailErr != nil {
+					error = emailErr.Error()
+				} else if passwordErr != nil {
+					error = passwordErr.Error()
+				}
+				renderTemplate(w, "login", map[string]interface{}{"Error": error})
+				fmt.Println(emailErr, passwordErr)
+				return
+			}*/
+
+			user, err := DB.GetUser(db, email)
+			if err != nil {
+				fmt.Println("Error fetching user", err)
+				return
 			}
-			renderTemplate(w, "login", map[string]interface{}{"Error": error})
-			fmt.Println(emailErr, passwordErr)
+
+			fmt.Printf("UserId:%v Email: %v\tPassword: %v\n",user.UserId, user.Email, user.Password)
+
+			// Login successfull, populate user struct, cookie and redirect to home page
+			models.CurrentUser.Email = email
+			models.CurrentUser.Password = password
+
+			cookie_id, _ := uuid.NewV4()
+			http.SetCookie(w, &http.Cookie{
+				Name:    "user_session",
+				Value:   cookie_id.String(),
+				Path:    "/",
+				Expires: time.Now().Add(6 * time.Hour),
+			})
+			fmt.Println("cookie set redirecting to home")
+			http.Redirect(w, r, "/", http.StatusSeeOther)
 			return
 		}
 
-		// Login successfull, populate user struct, cookie and redirect to home page
-		models.CurrentUser.Email = email
-		models.CurrentUser.Password = password
-
-		cookie_id, _ := uuid.NewV4()
-		http.SetCookie(w, &http.Cookie{
-			Name:    "user_session",
-			Value:   cookie_id.String(),
-			Path:    "/",
-			Expires: time.Now().Add(6 * time.Hour),
-		})
-		fmt.Println("cookie set redirecting to home")
-		http.Redirect(w, r, "/", http.StatusSeeOther)
-		return
+		renderTemplate(w, "login", models.ResponseData{IsLoggedIn: false})
 	}
-
-	renderTemplate(w, "login", models.ResponseData{IsLoggedIn: false})
 }
 
 func RegisterHandler(database *sql.DB) http.HandlerFunc {
@@ -93,18 +103,18 @@ func RegisterHandler(database *sql.DB) http.HandlerFunc {
 
 			fmt.Println(newuser)
 
-			db.AddUser(database, newuser)
+			DB.AddUser(database, newuser)
 
 			// Registration successful (temp credentials)
 			http.Redirect(w, r, "/login", http.StatusSeeOther)
 			return
-		} else if r.Method == "GET"{
+		} else if r.Method == "GET" {
 			renderTemplate(w, "register", models.ResponseData{IsLoggedIn: false})
 			return
-	} else {
-		w.WriteHeader(http.StatusMethodNotAllowed)
-		return 
-	}
+		} else {
+			w.WriteHeader(http.StatusMethodNotAllowed)
+			return
+		}
 	}
 }
 
