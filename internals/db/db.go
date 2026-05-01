@@ -129,7 +129,6 @@ func EditComment(db *sql.DB,comment models.Comment) {
 	result, err := editComment.Exec(comment.CommentID,comment.UserID, comment.PostID, comment.Content, comment.CreatedAt)
 	if err != nil {
 		fmt.Println("Error editing comment: ", err)
-		return
 	}
 	fmt.Println(result.LastInsertId())
 }
@@ -161,12 +160,15 @@ func ViewPost(db *sql.DB) {
 		return
 	}
 	defer viewPost.Close()
-	result, err := viewPost.Exec(strconv.Itoa((rand.Int())))
+	posts, err := viewPost.Query()
 	if err != nil {
 		fmt.Println("Error editing post table: ", err)
 		return
 	}
-	fmt.Println(result.LastInsertId())
+
+	for posts.Next(){
+		fmt.Println(posts)
+	}
 }
 
 func EditPost(db *sql.DB) {
