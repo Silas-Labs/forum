@@ -8,6 +8,12 @@ import (
 	_ "github.com/mattn/go-sqlite3"
 )
 
+type User struct {
+	Email    string
+	Password string
+	UserId   string
+}
+
 func InitDB(dbPath string) (*sql.DB, error) {
 	db, err := sql.Open("sqlite3", dbPath)
 	if err != nil {
@@ -107,21 +113,26 @@ func AddUser(db *sql.DB, user models.User) {
 	fmt.Println(result.LastInsertId())
 }
 
-func ViewUsers(db *sql.DB) {
-	viewUsers, err := db.Prepare("SELECT * FROM USERS")
+func GetUser(db *sql.DB, email string) (*User, error) {
+	user := &User{}
+	viewUsers, err := db.Prepare("SELECT userId, email,password FROM USERS WHERE email=?")
 	if err != nil {
 		fmt.Println("Error retrieving user: ", err)
-		return
+		return nil, err
 	}
 	defer viewUsers.Close()
-	users, err := viewUsers.Query()
+	users, err := viewUsers.Query(email)
 	if err != nil {
 		fmt.Println("Error retrieving users: ", err)
-		return
+		return nil, err
 	}
 	for users.Next() {
-		fmt.Println(users)
+		err = users.Scan(&user.UserId, &user.Email, &user.Password)
+		if err != nil {
+			return nil, err
+		}
 	}
+	return user, nil
 }
 
 func EditUsers(db *sql.DB, user models.User) {
