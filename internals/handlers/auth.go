@@ -1,7 +1,6 @@
 package handlers
 
 import (
-<<<<<<< HEAD
 	"database/sql"
 	"fmt"
 	"html/template"
@@ -9,16 +8,9 @@ import (
 	"time"
 
 	DB "forum/internals/db"
-=======
-	"fmt"
->>>>>>> master
 	"forum/internals/models"
 	"forum/pkg/utils"
-
 	"github.com/gofrs/uuid"
-	"html/template"
-	"net/http"
-	"time"
 )
 
 func LoginHandler(db *sql.DB) http.HandlerFunc {
