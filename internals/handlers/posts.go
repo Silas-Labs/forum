@@ -28,7 +28,7 @@ func CreatePostHandler(db *sql.DB) http.HandlerFunc {
 				Category: r.FormValue("category"),
 			}
 
-			err := services.CreatePost(db, newPost)
+			err:=services.AddPost(db, newPost)
 			if err != nil {
 				http.Error(w, "Could not save post", http.StatusInternalServerError)
 				return
@@ -49,7 +49,7 @@ func AllPostsHandler(db *sql.DB) http.HandlerFunc {
 			http.NotFound(w, r)
 			return
 		}
-		posts, err := services.GetPosts(db)
+		 err := services.ViewPost(db)
 
 		if err != nil {
 			http.Error(w, "Database error", http.StatusInternalServerError)
@@ -63,7 +63,7 @@ func AllPostsHandler(db *sql.DB) http.HandlerFunc {
 
 		data := struct {
 			Posts []models.Post
-		}{Posts: posts}
+		}{Posts: []models.Post{}}
 		tmpl.Execute(w, data)
 
 	}
