@@ -137,14 +137,14 @@ func EditComment(db *sql.DB,comment models.Comment) {
 
 
 //Post start
-func AddPost(db *sql.DB) {
-	addPost, err := db.Prepare("INSERT INTO POST VALUES('?','?','?','?','?','?','?','?')")
+func AddPost(db *sql.DB, post models.Post) {
+	addPost, err := db.Prepare("INSERT INTO POST(postId, userid, title, content, category, createdAt, image, comments) VALUES('?','?','?','?','?','?','?','?')")
 	if err != nil {
 		fmt.Println("Error adding post: ", err)
 		return
 	}
 	defer addPost.Close()
-	result, err := addPost.Exec(strconv.Itoa((rand.Int())))
+	result, err := addPost.Exec(post.PostID,post.UserID,post.Title, post.Content, post.Category,post.CreatedAt, post.Image, post.Comments)
 	if err != nil {
 		fmt.Println("Error creating table: ", err)
 		return
