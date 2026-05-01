@@ -109,7 +109,11 @@ func RegisterHandler(database *sql.DB) http.HandlerFunc {
 
 			fmt.Println(newuser)
 
-			DB.AddUser(database, newuser)
+			err := DB.AddUser(database, newuser)
+			if err != nil {
+				renderTemplate(w, "register", map[string]interface{}{"Error": "Error creating user: " + err.Error()})
+				return
+			}
 
 			// Registration successful (temp credentials)
 			http.Redirect(w, r, "/login", http.StatusSeeOther)
