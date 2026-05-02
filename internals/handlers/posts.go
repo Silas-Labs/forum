@@ -27,7 +27,8 @@ func CreatePostHandler(db *sql.DB) http.HandlerFunc {
 				Content:  r.FormValue("content"),
 				Category: r.FormValue("category"),
 			}
-
+			
+			//Attempt writeDB function to write to table posts. Err will be nil if successful
 			err:=services.AddPost(db, newPost)
 			if err != nil {
 				http.Error(w, "Could not save post", http.StatusInternalServerError)
@@ -49,7 +50,8 @@ func AllPostsHandler(db *sql.DB) http.HandlerFunc {
 			http.NotFound(w, r)
 			return
 		}
-		 err := services.ViewPost(db)
+		//Get all posts from DB
+		 posts,err := services.ViewPost(db)
 
 		if err != nil {
 			http.Error(w, "Database error", http.StatusInternalServerError)
@@ -61,9 +63,12 @@ func AllPostsHandler(db *sql.DB) http.HandlerFunc {
 			return
 		}
 
+		//Initialize struct and assign it posts
 		data := struct {
 			Posts []models.Post
-		}{Posts: []models.Post{}}
+		}{Posts: posts}
+		
+		//Execute template and pass in data 
 		tmpl.Execute(w, data)
 
 	}
