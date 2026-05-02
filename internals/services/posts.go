@@ -50,3 +50,30 @@ func CreatePost(db *sql.DB,post models.Post)error{
 	}
 	return posts,nil
 }
+
+func GetPostsBycategory(db *sql.DB,category string)([]models.Post,error){
+	query:=`SELECT id, user_id,title,content,category,created_at
+	FROM posts
+	WHERE category = ?
+	ORDER BY created_at DESC`
+
+	rows,err:=db.Query(query,category)
+
+	if err !=nil{
+		return nil,err
+	}
+
+	defer rows.Close()
+
+	var posts []models.Post
+
+	for rows.Next(){
+		var p models.Post
+		err := rows.Scan(&p.ID, &p.UserID, &p.Title, &p.Content, &p.Category, &p.CreatedAt)
+		if err !=nil{
+			return nil,err
+		}
+		posts=append(posts,p)
+	}
+	return posts,nil
+}
