@@ -67,3 +67,35 @@ func HomeHandler(db *sql.DB)http.HandlerFunc{
 		
 	}
 }
+
+func FilterPostsHandler(db *sql.DB) http.HandlerFunc {
+    return func(w http.ResponseWriter, r *http.Request) {
+        category := r.URL.Query().Get("category")
+        if category == "" {
+            http.Redirect(w, r, "/", http.StatusSeeOther)
+            return
+        }
+
+        posts, err := services.GetPostsByCategory(db, category)
+        if err != nil {
+            http.Error(w, "Database error: "+err.Error(), http.StatusInternalServerError)
+            return
+        }
+
+        tmpl, err := template.ParseFiles("web/pages/base.html", "web/pages/home.html")
+        if err != nil {
+            http.Error(w, "Template error: "+err.Error(), http.StatusInternalServerError)
+            return
+        }
+
+        data := struct {
+            Posts    []models.Post
+            Category string
+        }{
+            Posts:    posts,
+            Category: category,
+        }
+
+        tmpl.Execute(w, data)
+    }
+}
