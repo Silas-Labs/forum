@@ -74,7 +74,7 @@ func (fd *ForumRepository) GetPosts() ([]models.Post, error) {
 	query := `
 	SELECT P.id,p.userId,p.title,p.contents,p.category,p.created_at
 	FROM posts p
-	JOIN users u ON p.userId = u.id
+	LEFT JOIN users u ON p.userId = u.id
 	ORDER BY p.created_at DESC
 	`
 	rows, err := fd.Repo.Query(query)
