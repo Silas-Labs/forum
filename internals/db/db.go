@@ -1,8 +1,8 @@
 package db
 
 import (
-	"errors"
 	"database/sql"
+	"errors"
 	"fmt"
 	"forum/internals/models"
 

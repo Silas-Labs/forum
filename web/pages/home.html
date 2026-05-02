@@ -93,27 +93,35 @@
                 <img class="post-image" src="/static/icons/ai-brain.jpg" alt="post image">
             </div>
             <div class="interactions">
-                <div class="interactions-elem">
+                <div class="interactions-elem" id="comment-div" onclick="toggleComments()">
                     <img class="like" src="/static/icons/forum_16dp_999999_FILL0_wght400_GRAD0_opsz20.svg" alt="comment">
                     <p class="number">45</p>
                 </div>
                 <div class="interactions-elem">
-                    <img class="like" src="/static/icons/thumb_up_16dp_999999_FILL0_wght400_GRAD0_opsz20.svg" alt="thumbs up">
+                    <a class="like" href="/like-post?post_id=2">
+                        <img class="like" src="/static/icons/thumb_up_16dp_999999_FILL0_wght400_GRAD0_opsz20.svg" alt="thumbs up">
+                    </a>
                     <p class="number">463</p>
                 </div>
                  <div class="interactions-elem">
-                    <img class="like" src="/static/icons/thumb_down_16dp_999999_FILL0_wght400_GRAD0_opsz20.svg" alt="thumbs down">
+                    <a class="likes" href="/like-post?post_id=2">
+                        <img class="like" src="/static/icons/thumb_down_16dp_999999_FILL0_wght400_GRAD0_opsz20.svg" alt="thumbs down">
+                    </a>
                     <p class="number">463</p>
                 </div>
             </div>
-            <form action="/post-comment" method="POST" class="my-comment-div">
+            <div class="comment-section">
+                <form action="/post-comment" method="POST" class="my-comment-div">
                 <input class="comment-input" type="text" value="comment" name="comment" placeholder="write a comment....." required>
                 <button class="b-submit" type="submit">submit</button>
             </form>
+            </div>
         </div>
     </div>
-    <div class="right-bar-main"></div>
     <div class="right-bar-main">
+        <a class="post-btn-link" href="/post/create">
+            create post
+        </a>
         <p class="filter-title">Ordered By</p>
         <div class="filter-by">
             <a href="/trending">Trending</a>
@@ -123,6 +131,7 @@
         </div>
     </div>
 </section>
+<script src="/static/js/script.js"></script>
 </body>
 </html>
 {{end}}

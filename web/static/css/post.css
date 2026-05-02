@@ -1,3 +1,7 @@
+:root {
+    --primary-color:  rgb(29, 90, 59);
+}
+
 .create-post-container {
     max-width: 700px;
     margin: 40px auto;
@@ -60,7 +64,7 @@ textarea {
 
 .btn-submit {
     padding: 12px 24px;
-    background-color: #28a745;
+    background-color: var(--primary-color);
     color: white;
     border: none;
     border-radius: 8px;

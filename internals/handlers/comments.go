@@ -20,5 +20,5 @@ func PostComments(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 	fmt.Println(comment)
-	http.Redirect(w,r, "/", http.StatusSeeOther)
+	http.Redirect(w, r, "/", http.StatusSeeOther)
 }
