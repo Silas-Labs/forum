@@ -1,6 +1,7 @@
 # exclude database files
-data/forum.db
+internals/db/data/forum.db
 
 # exclude environment variable file
 .env
+
 
