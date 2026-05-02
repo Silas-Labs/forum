@@ -2,6 +2,7 @@ package repository
 
 import (
 	"fmt"
+	"time"
 	"forum/internals/models"
 )
 
@@ -56,12 +57,12 @@ func (fd *ForumRepository) EditPost(post models.Post) {
 func (fd *ForumRepository) CreatePost(post models.Post) error {
 
 	query := `
-	INSERT INTO posts (user_id,title,contents,category)
-	VALUES (?,?,?,?)
+	INSERT INTO posts (postId,userId,title,content,category, createdAt)
+	VALUES (?,?,?,?,?,?)
 
 	`
 
-	_, err := fd.Repo.Exec(query, post.UserID, post.Title, post.Content, post.Category)
+	_, err := fd.Repo.Exec(query, post.UserID,post.UserID, post.Title, post.Content, post.Category, time.Now().Format("2006-01-02 15:04:05"))
 
 	if err != nil {
 		return err
@@ -71,9 +72,9 @@ func (fd *ForumRepository) CreatePost(post models.Post) error {
 
 func (fd *ForumRepository) GetPosts() ([]models.Post, error) {
 	query := `
-	SELECT P.id,p.user_id,p.title,p.contents,p.category,p.created_at
+	SELECT P.id,p.userId,p.title,p.contents,p.category,p.created_at
 	FROM posts p
-	JOIN users u ON p.user_id = u.id
+	JOIN users u ON p.userId = u.id
 	ORDER BY p.created_at DESC
 	`
 	rows, err := fd.Repo.Query(query)

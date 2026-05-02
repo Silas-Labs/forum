@@ -5,6 +5,7 @@ import (
 	"forum/pkg/utils"
 	"html/template"
 	"net/http"
+	"fmt"
 )
 
 func (fr *ConsumeRepo) CreatePostHandler(w http.ResponseWriter, r *http.Request) {
@@ -26,6 +27,7 @@ func (fr *ConsumeRepo) CreatePostHandler(w http.ResponseWriter, r *http.Request)
 		}
 
 		err := fr.Repo.CreatePost(newPost)
+		fmt.Println(err)
 		if err != nil {
 			http.Error(w, "Could not save post", http.StatusInternalServerError)
 			return
