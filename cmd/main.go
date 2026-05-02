@@ -17,7 +17,6 @@ func main() {
 		fmt.Println("Error initializing database:", err)
 		return
 	}
-	DB.InitTables(db)
 	defer db.Close()
 
 	http.Handle("/static/", http.StripPrefix("/static/", http.FileServer(http.Dir("web/static/"))))
