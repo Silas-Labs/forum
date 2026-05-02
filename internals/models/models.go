@@ -27,7 +27,7 @@ type Post struct {
 	Title     string
 	Content   string
 	Category  string
-	CreatedAt string
+	CreatedAt time.Time
 	Image     string
 	Comments  []Comment
 }

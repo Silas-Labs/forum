@@ -234,7 +234,7 @@
 
 .filter-title {
     font-size: 1.4rem;
-    padding: 2rem 0rem;
+    padding-bottom: 2rem;
 }
 
 .comment-input {
@@ -243,19 +243,6 @@
     border: 0.1rem solid silver;
     border-radius: 0.4rem;
     padding: 0.3rem 0.5rem;
-}
-
-.comment-section {
-    display: none;
-}
-
-.post-btn-link {
-    padding: 0.4rem 1rem;
-    background-color: var(--primary-color);
-    border: 0rem;
-    border-radius: 0.6rem;
-    color: #ffffff;
-    text-decoration: none;
 }
 
 .b-submit {
