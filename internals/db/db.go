@@ -2,7 +2,7 @@ package db
 
 import (
 	"database/sql"
-	"fmt"
+
 	_ "github.com/mattn/go-sqlite3"
 )
 
@@ -12,10 +12,17 @@ func InitDB(dbPath string) (*sql.DB, error) {
 		return nil, err
 	}
 
+	//Initialize tables
+	err = InitTables(db)
+	if err != nil {
+		return db, err
+	}
+
 	return db, nil
 }
 
-func InitTables(db *sql.DB) {
+func InitTables(db *sql.DB) error {
+	//Sql Scripts to create tables
 	createUsers := `CREATE TABLE IF NOT EXISTS users(
 		userId TEXT PRIMARY KEY NOT NULL, email TEXT NOT NULL UNIQUE, 
 		username TEXT NOT NULL, password TEXT NOT NULL, profile TEXT
@@ -38,52 +45,40 @@ func InitTables(db *sql.DB) {
 		createdAt TEXT NOT NULL,
 		comments TEXT
 	)`
+	//Prepare statements for execution
 	users, err := db.Prepare(createUsers)
 	if err != nil {
-		fmt.Println("Error: ", err)
-		return
+		return err
 	}
 	comments, err := db.Prepare(createComments)
 	if err != nil {
-		fmt.Println("Error: ", err)
-		return
+		return err
 	}
 	posts, err := db.Prepare(createPosts)
 	if err != nil {
-		fmt.Println("Error: ", err)
-		return
+		return err
 	}
+
+	//Close the statements after completion
 	defer users.Close()
 	defer comments.Close()
 	defer posts.Close()
 
-	result, err := users.Exec()
-	_ = result
+	//Execute queries
+	_, err = users.Exec()
 	if err != nil {
-		fmt.Println("Error creating table USERS: ", err)
-		return
+		return err
 	}
-	fmt.Println("Table Users created...")
 
-	result, err = comments.Exec()
+	_, err = comments.Exec()
 	if err != nil {
-		fmt.Println("Error creating table COMMENTS: ", err)
-		return
+		return err
 	}
-	fmt.Println("Table Comments created...")
 
-	result, err = posts.Exec()
+	_, err = posts.Exec()
 	if err != nil {
-		fmt.Println("Error creating table POSTS: ", err)
-		return
+		return err
 	}
-	fmt.Println("Table Posts created...")
 
-	rows, err := db.Query("select name from sqlite_master where type='table'")
-	if err != nil {
-		fmt.Println("Could not get tables")
-		return
-	}
-	defer rows.Close()
-
+	return nil
 }
