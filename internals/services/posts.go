@@ -104,6 +104,11 @@ func ViewPost(db *sql.DB) ([]models.Post, error) {
 		// append post to Allpost Slice
 		Allposts = append(Allposts, p)
 	}
+
+	for i, p := range Allposts {
+    db.QueryRow(`SELECT COUNT(*) FROM likes WHERE postId = ?`, p.PostID).Scan(&Allposts[i].Likes)
+    db.QueryRow(`SELECT COUNT(*) FROM dislikes WHERE postId = ?`, p.PostID).Scan(&Allposts[i].Dislikes)
+}
 	return Allposts, nil
 }
 
@@ -127,11 +132,10 @@ func EditPost(db *sql.DB, post models.Post) error {
 
 func GetPostById(db *sql.DB, postID string) (models.Post, error) {
 	// prepare query to get post by id
-	getPost, err := db.Prepare("SELECT * FROM POSTS WHERE postId=?")
+	getPost, err := db.Prepare("SELECT * FROM posts WHERE postId = ?")
 	if err != nil {
 		return models.Post{}, err
 	}
-	// close statement after use
 	defer getPost.Close()
 
 	// execute query with postID as parameter
@@ -139,8 +143,19 @@ func GetPostById(db *sql.DB, postID string) (models.Post, error) {
 
 	var p models.Post
 
-	// scan result into post struct
+	// scan post row first
 	err = row.Scan(&p.PostID, &p.UserID, &p.Title, &p.Content, &p.Category, &p.CreatedAt)
+	if err != nil {
+		return models.Post{}, err
+	}
+
+	// populate like and dislike counts after confirming post exists
+	err = db.QueryRow(`SELECT COUNT(*) FROM likes WHERE postId = ?`, postID).Scan(&p.Likes)
+	if err != nil {
+		return models.Post{}, err
+	}
+
+	err = db.QueryRow(`SELECT COUNT(*) FROM dislikes WHERE postId = ?`, postID).Scan(&p.Dislikes)
 	if err != nil {
 		return models.Post{}, err
 	}

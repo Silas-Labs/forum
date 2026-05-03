@@ -48,6 +48,24 @@ func InitTables(db *sql.DB) error {
 		FOREIGN KEY (userId) REFERENCES users(userId) ON DELETE CASCADE,
     	FOREIGN KEY (postId) REFERENCES posts(postId) ON DELETE CASCADE
 	)`
+
+	createLikes := `CREATE TABLE IF NOT EXISTS likes (
+		likeId TEXT PRIMARY KEY NOT NULL,
+		counts INTEGER NOT NULL,
+		userId TEXT NOT NULL,
+		postId TEXT NOT NULL,
+		FOREIGN KEY (userId) REFERENCES users(userId) ON DELETE CASCADE,
+		FOREIGN KEY (postId) REFERENCES posts(postId) ON DELETE CASCADE
+	)`
+
+	createDislikes := `CREATE TABLE IF NOT EXISTS dislikes (
+		dislikeId TEXT PRIMARY KEY NOT NULL,
+		counts INTEGER NOT NULL,
+		userId TEXT NOT NULL,
+		postId TEXT NOT NULL,
+		FOREIGN KEY (userId) REFERENCES users(userId) ON DELETE CASCADE,
+		FOREIGN KEY (postId) REFERENCES posts(postId) ON DELETE CASCADE
+)`
 	//Prepare statements for execution
 	users, err := db.Prepare(createUsers)
 	if err != nil {
@@ -62,10 +80,22 @@ func InitTables(db *sql.DB) error {
 		return err
 	}
 
+	likes, err := db.Prepare(createLikes)
+	if err != nil {
+		return nil
+	}
+
+	dislikes, err := db.Prepare(createDislikes)
+	if err != nil {
+		return nil
+	}
+
 	//Close the statements after completion
 	defer users.Close()
 	defer comments.Close()
 	defer posts.Close()
+	defer likes.Close()
+	defer dislikes.Close()
 
 	//Execute queries
 	_, err = users.Exec()
@@ -83,5 +113,16 @@ func InitTables(db *sql.DB) error {
 		return err
 	}
 
+	_, err = likes.Exec()
+	if err != nil {
+		return nil
+	}
+
+	_, err = dislikes.Exec()
+	if err != nil {
+		return nil
+	}	
+
 	return nil
 }
+

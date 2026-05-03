@@ -1,9 +1,8 @@
 package main
 
 import (
-	"fmt"
 	"net/http"
-
+	"fmt"
 	DB "forum/internals/db"
 	"forum/internals/handlers"
 	"forum/internals/middleware"
@@ -28,7 +27,11 @@ func main() {
 	http.HandleFunc("/post/create", handlers.CreatePostHandler(db))
 	http.HandleFunc("/post/category", handlers.FilterByCategory(db))
 	http.HandleFunc("/post-comment", middleware.Authorize(middleware.Handler(handlers.CommentHandler(db))))
+	http.HandleFunc("/vote/like", middleware.Authorize(middleware.Handler(handlers.LikeHandler(db))))
+	http.HandleFunc("/vote/dislike", middleware.Authorize(middleware.Handler(handlers.DislikeHandler(db))))
 
 	fmt.Println("Server is running on http://localhost:8080")
-	http.ListenAndServe(":8080", nil)
+	if err:=http.ListenAndServe(":8000", nil); err != nil {
+		fmt.Println("Server Error: ", err)
+	}
 }
