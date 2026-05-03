@@ -7,7 +7,6 @@ import (
 	"net/http"
 	"time"
 
-	DB "forum/internals/db"
 	"forum/internals/models"
 	"forum/internals/services"
 	"forum/pkg/utils"
@@ -38,7 +37,7 @@ func LoginHandler(db *sql.DB) http.HandlerFunc {
 			}*/
 
 			//get user from db
-			user, err := DB.GetUser(db, email)
+			user, err := services.GetUser(db, email)
 			if err != nil {
 				fmt.Println("Error fetching user", err)
 				return
@@ -108,13 +107,7 @@ func RegisterHandler(database *sql.DB) http.HandlerFunc {
 				ProfilePicture: "",
 			}
 
-			fmt.Println(newuser)
-
-			err := DB.AddUser(database, newuser)
-			if err != nil {
-				renderTemplate(w, "register", map[string]interface{}{"Error": "Error creating user: " + err.Error()})
-				return
-			}
+			services.AddUser(database, newuser)
 
 			// Registration successful (temp credentials)
 			http.Redirect(w, r, "/login", http.StatusSeeOther)
@@ -138,7 +131,6 @@ func Logout(w http.ResponseWriter, r *http.Request) {
 		Expires: time.Unix(0, 0),
 	})
 	http.Redirect(w, r, "/", http.StatusSeeOther)
-	return
 }
 
 // Helper function to render templates to avoid code duplication
@@ -166,7 +158,7 @@ func HomeHandler(db *sql.DB) http.HandlerFunc {
 
 		initialPosts, err := services.ViewPost(db) // pass db, not nil
 		if err != nil {
-			http.Error(w, "Database error in home handler"+err.Error(), http.StatusInternalServerError)
+			http.Error(w, "Database error in home handler: "+err.Error(), http.StatusInternalServerError)
 			return
 		}
 		data := models.ResponseData{IsLoggedIn: isLoggedIn, Posts: initialPosts}
