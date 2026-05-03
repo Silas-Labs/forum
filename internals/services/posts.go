@@ -135,6 +135,15 @@ func GetPostById(db *sql.DB, postID string) (models.Post, error) {
 
 	var p models.Post
 
+	// take care of likes and dislikes independently 
+	err = db.QueryRow(`SELECT COUNT(*) FROM likes WHERE post_id = ?`, postID).Scan(&p.Likes)
+	if err != nil {
+		return models.Post{}, err
+	}
+	err = db.QueryRow(`SELECT COUNT(*) FROM dislikes WHERE post_id = ?`, postID).Scan(&p.Dislikes)
+	if err != nil {
+		return models.Post{}, err
+	}
 	//scan result into post struct
 	err = row.Scan(&p.PostID, &p.UserID, &p.Title, &p.Content, &p.Category, &p.CreatedAt)
 	if err != nil {
