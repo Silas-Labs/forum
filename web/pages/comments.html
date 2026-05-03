@@ -1,0 +1,20 @@
+{{define"contents"}}
+
+<div>
+    <div>
+        <h1>{{.Post.Title}}</h1>
+        <p>{{.Post.Content}}</p>
+        <p>Posted on {{.Post.CreatedAt}}</p>
+
+    </div>
+    <div>
+        {{ range .Comments }}
+            <p>{{.Content}}</p>
+            <p>Commented on {{.CreatedAt}}</p>
+            <hr>
+        
+        {{.end}}
+    </div>
+</div>
+
+{{.end}}
