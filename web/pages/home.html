@@ -49,31 +49,32 @@
         <div>
             <div class="single-sub-forum">
                 <p>Technology/IT</p>
-                <button class="btn-join">see more</button>
+                <a href="/category?q=technology"><button class="btn-join">see more</button></a>
             </div>
             <div class="single-sub-forum">
                 <p>Social & Community</p>
-                <button class="btn-join">see more</button>
+                <a href="/category?q=social"><button class="btn-join">see more</button></a>
             </div>
             <div class="single-sub-forum">
                 <p>Health & Research</p>
-                <button class="btn-join">see more</button>
+                <a href="/category?q=health"><button class="btn-join">see more</button></a>
             </div>
             <div class="single-sub-forum">
                 <p>Business</p>
-                <button class="btn-join">see more</button>
+                <a href="/category?q=business"><button class="btn-join">see more</button></a>
             </div>
             <div class="single-sub-forum">
                 <p>Agriculture</p>
-                <button class="btn-join">see more</button>
+                <a href="/category?q=agriculture"><button class="btn-join">see more</button></a>
             </div>
             <div class="single-sub-forum">
                 <p>Other</p>
-                <button class="btn-join">see more</button>
+                <a href="/category?q=other"><button class="btn-join">see more</button></a>
             </div>
         </div>
     </div>
     <div class="main-content-div">
+        {{ if .Posts}}
         {{range .Posts}}
         <div class="post-main-cont">
             <div class="user-post-profile">
@@ -111,6 +112,9 @@
                 <button class="b-submit" type="submit">submit</button>
             </form>
         </div>
+        {{end}}
+        {{else}}
+        <p>No posts found</p>
         {{end}}
     </div>
     <div class="right-bar-main">
