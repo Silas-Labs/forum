@@ -22,6 +22,11 @@ func CreatePostHandler(db *sql.DB) http.HandlerFunc {
 	return func(w http.ResponseWriter, r *http.Request) {
 		// 1. If the user is just trying to VIEW the page (clicking the link)
 		if r.Method == http.MethodGet {
+			cookie, err := r.Cookie("user_session")
+			if err != nil || cookie.Value == "" {
+				http.Redirect(w, r, "/login", http.StatusSeeOther)
+				return
+			}
 			// Replace "post.html" with the correct path to your template
 			// Ensure you are using your template execution logic here
 			renderTemplate(w, "post", nil)
