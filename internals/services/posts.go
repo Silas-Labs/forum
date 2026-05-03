@@ -64,7 +64,7 @@ func AddPost(db *sql.DB, post models.Post) error {
 	defer addPost.Close()
 
 	//execute sql query
-	_, err = addPost.Exec(post.PostID, post.UserID, post.Title, post.Content, post.Category, post.CreatedAt, post.Image, post.Comments)
+	_, err = addPost.Exec(post.PostID, post.UserID, post.Title, post.Content, post.Category, post.CreatedAt, post.Image)
 	if err != nil {
 		fmt.Println("Error creating table: ", err)
 		return err
@@ -114,7 +114,7 @@ func EditPost(db *sql.DB, post models.Post) error {
 	defer editPost.Close()
 
 	//pass post data to update and execute update
-	_, err = editPost.Exec(post.PostID, post.UserID, post.Title, post.Content, post.Category, post.CreatedAt, post.Image, post.Comments)
+	_, err = editPost.Exec(post.PostID, post.UserID, post.Title, post.Content, post.Category, post.CreatedAt, post.Image)
 	if err != nil {
 		return err
 	}
@@ -122,4 +122,26 @@ func EditPost(db *sql.DB, post models.Post) error {
 	return nil
 }
 
+func GetPostById(db *sql.DB, postID string) (models.Post, error) {
+	//prepare query to get post by id
+	getPost, err := db.Prepare("SELECT * FROM POSTS WHERE postId=?")
+	if err != nil {
+		return models.Post{}, err
+	}
+	//close statement after use
+	defer getPost.Close()
+
+	//execute query with postID as parameter
+	row := getPost.QueryRow(postID)
+
+	var p models.Post
+
+	//scan result into post struct
+	err = row.Scan(&p.PostID, &p.UserID, &p.Title, &p.Content, &p.Category, &p.CreatedAt)
+	if err != nil {
+		return models.Post{}, err
+	}
+
+	return p, nil
+}
 //Post End

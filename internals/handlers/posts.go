@@ -4,9 +4,10 @@ import (
 	"database/sql"
 	"forum/internals/models"
 	"forum/internals/services"
-	"forum/pkg/utils"
+	"forum/internals/utils"
 	"html/template"
 	"net/http"
+	"time"
 )
 
 func CreatePostHandler(db *sql.DB) http.HandlerFunc {
@@ -22,16 +23,21 @@ func CreatePostHandler(db *sql.DB) http.HandlerFunc {
 		// 2. If the user is SUBMITTING the form
 		if r.Method == http.MethodPost {
 			newPost := models.Post{
-				UserID:   utils.GenerateUUID(),
-				Title:    r.FormValue("title"),
-				Content:  r.FormValue("content"),
-				Category: r.FormValue("category"),
+				PostID:    utils.GenerateUUID(),
+				UserID:    utils.GenerateUUID(),
+				Title:     r.FormValue("title"),
+				Content:   r.FormValue("content"),
+				Category:  r.FormValue("category"),
+				CreatedAt: time.Now().Format("2006-01-02 15:04:05"), // Format time as string
+				Image:     r.FormValue("image"),
 			}
+
+			err := services.AddPost(db, newPost)
 			
 			//Attempt writeDB function to write to table posts. Err will be nil if successful
-			err:=services.AddPost(db, newPost)
+			err = services.AddPost(db, newPost)
 			if err != nil {
-				http.Error(w, "Could not save post", http.StatusInternalServerError)
+				http.Error(w, "Could not save post"+err.Error(), http.StatusInternalServerError)
 				return
 			}
 
@@ -50,8 +56,9 @@ func AllPostsHandler(db *sql.DB) http.HandlerFunc {
 			http.NotFound(w, r)
 			return
 		}
+		posts, err := services.ViewPost(db)
 		//Get all posts from DB
-		 posts,err := services.ViewPost(db)
+		 posts,err = services.ViewPost(db)
 
 		if err != nil {
 			http.Error(w, "Database error", http.StatusInternalServerError)

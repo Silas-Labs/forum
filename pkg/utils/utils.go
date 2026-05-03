@@ -3,6 +3,7 @@ package utils
 import (
 	"errors"
 	"strings"
+	"time"
 	"unicode"
 
 	"github.com/gofrs/uuid"
@@ -142,4 +143,8 @@ func GenerateUUID() string {
 	newUUID, _ := uuid.NewV4()
 
 	return newUUID.String()
+}
+
+func GetCurrentTime() string {
+	return time.Now().Format("2006-01-02 15:04:05")
 }
