@@ -110,6 +110,10 @@
                 <input type="hidden" name="post-id" value="{{ .PostID }}">
                 <button class="b-submit" type="submit">submit</button>
             </form>
+            <form method="POST" action="/comments">
+                <input type="hidden" name="post_id" value="{{.PostID}}" />
+                <button type="submit">View all comments</button>
+            </form>
         </div>
         {{end}}
     </div>

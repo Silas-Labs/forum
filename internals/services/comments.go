@@ -53,4 +53,26 @@ func EditComment(db *sql.DB, comment models.Comment) {
 	fmt.Println(result.LastInsertId())
 }
 
+func GetCommentsByPostID(db *sql.DB, postID string) ([]models.Comment, error) {
+	getComment, err := db.Prepare("SELECT * FROM COMMENTS WHERE postId=?")
+	if err != nil {
+		return nil, errors.New("Error retrieving comment: " + err.Error())
+	}
+	defer getComment.Close()
+	rows, err := getComment.Query(postID)
+	if err != nil {
+		return nil, errors.New("Error retrieving comment: " + err.Error())
+	}
+	var comments []models.Comment
+	for rows.Next() {
+		var c models.Comment
+		err := rows.Scan(&c.CommentID, &c.UserID, &c.PostID, &c.Content, &c.CreatedAt)
+		if err != nil {
+			return nil, errors.New("Error scanning comment: " + err.Error())
+		}
+		comments = append(comments, c)
+	}
+	return comments, nil
+}
+
 //Comment End

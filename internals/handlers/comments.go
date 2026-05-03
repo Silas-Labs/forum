@@ -55,3 +55,4 @@ func CommentHandler(db *sql.DB) http.HandlerFunc {
 		}
 	}
 }
+

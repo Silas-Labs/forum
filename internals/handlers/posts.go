@@ -57,6 +57,43 @@ func CreatePostHandler(db *sql.DB) http.HandlerFunc {
 	}
 }
 
+
+func ViewPostHandler(db *sql.DB) http.HandlerFunc {
+    return func(w http.ResponseWriter, r *http.Request) {
+        if r.Method != http.MethodGet {
+            http.Error(w, "Method not allowed", http.StatusMethodNotAllowed)
+            return
+        }
+
+        postID := r.FormValue("")
+        if postID == "" {
+            http.Error(w, "Missing post ID", http.StatusBadRequest)
+            return
+        }
+
+        post, err := services.GetPostById(db, postID)
+        if err != nil {
+            http.Error(w, "Post not found: "+err.Error(), http.StatusNotFound)
+            return
+        }
+
+        comments, err := services.GetCommentsByPostID(db, postID)
+        if err != nil {
+            http.Error(w, "Could not load comments: "+err.Error(), http.StatusInternalServerError)
+            return
+        }
+
+        _, cookieErr := r.Cookie("user_session")
+        data := models.PostPageData{
+            IsLoggedIn: cookieErr == nil,
+            Post:       post,
+            Comments:   comments,
+        }
+
+        renderTemplate(w, "post", data)
+    }
+}
+
 func AllPostsHandler(db *sql.DB) http.HandlerFunc {
 	return func(w http.ResponseWriter, r *http.Request) {
 		if r.URL.Path != "/" {
@@ -87,3 +124,4 @@ func AllPostsHandler(db *sql.DB) http.HandlerFunc {
 
 	}
 }
+

@@ -12,6 +12,12 @@ type ResponseData struct {
 	Comments   []Comment
 }
 
+type PostPageData struct {
+	IsLoggedIn bool
+	Post       Post
+	Comments   []Comment
+}
+
 type User struct {
 	UserID         string
 	Email          string
