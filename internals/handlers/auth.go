@@ -2,6 +2,8 @@ package handlers
 
 import (
 	"database/sql"
+	"encoding/base64"
+	"encoding/json"
 	"fmt"
 	"html/template"
 	"net/http"
@@ -21,8 +23,8 @@ func LoginHandler(db *sql.DB) http.HandlerFunc {
 			password := r.FormValue("password")
 
 			// Validate using temp credentials
-			//emailErr := utils.VerifyEmail(email)
-			//passwordErr := utils.VerifyPassword(password)
+			// emailErr := utils.VerifyEmail(email)
+			// passwordErr := utils.VerifyPassword(password)
 
 			/*if emailErr != nil || passwordErr != nil {
 				error := "Invalid credentials"
@@ -36,14 +38,14 @@ func LoginHandler(db *sql.DB) http.HandlerFunc {
 				return
 			}*/
 
-			//get user from db
+			// get user from db
 			user, err := services.GetUser(db, email)
 			if err != nil {
 				fmt.Println("Error fetching user", err)
 				return
 			}
 
-			//compare password and hash
+			// compare password and hash
 			if !utils.ComparePass(password, user.Password) {
 				error := "Incorrect username or password"
 				renderTemplate(w, "login", map[string]any{"Error": error})
@@ -51,16 +53,31 @@ func LoginHandler(db *sql.DB) http.HandlerFunc {
 			}
 
 			// Login successfull, populate user struct, cookie and redirect to home page
-			models.CurrentUser.Email = user.Email
-			models.CurrentUser.Password = user.Password
+			var currentUser models.User
+			currentUser.Email = user.Email
+			currentUser.Password = user.Password
+			currentUser.ProfilePicture = user.Profile
+			currentUser.UserID = user.UserId
+			currentUser.Username = user.Username
 
+			cookie := struct {
+				Cookie_id string
+				User      models.User
+			}{}
 			cookie_id, _ := uuid.NewV4()
+
+			cookie.Cookie_id = cookie_id.String()
+			cookie.User = currentUser
+			// parse to byte slice
+			data, _ := json.Marshal(cookie)
+			encoded := base64.StdEncoding.EncodeToString(data)
 			http.SetCookie(w, &http.Cookie{
 				Name:    "user_session",
-				Value:   cookie_id.String(),
+				Value:   encoded,
 				Path:    "/",
 				Expires: time.Now().Add(6 * time.Hour),
 			})
+			println(string(data))
 			fmt.Println("cookie set redirecting to home")
 			http.Redirect(w, r, "/", http.StatusSeeOther)
 			return
@@ -161,7 +178,25 @@ func HomeHandler(db *sql.DB) http.HandlerFunc {
 			http.Error(w, "Database error in home handler: "+err.Error(), http.StatusInternalServerError)
 			return
 		}
-		data := models.ResponseData{IsLoggedIn: isLoggedIn, Posts: initialPosts}
-		renderTemplate(w, "home", data)
+		if isLoggedIn {
+			// get cookie
+			cookie, _ := r.Cookie("user_session")
+			// parse to []bytes
+			decoded, _ := base64.StdEncoding.DecodeString(cookie.Value)
+			// Unmarshall to struct
+			cookies := struct {
+				Cookie_id string
+				User      models.User
+			}{}
+			json.Unmarshal([]byte(decoded), &cookies)
+			// Get user
+			user := cookies.User
+			// destructure to get user
+			data := models.ResponseData{IsLoggedIn: isLoggedIn, Posts: initialPosts, User: user}
+			renderTemplate(w, "home", data)
+		} else {
+			data := models.ResponseData{IsLoggedIn: isLoggedIn, Posts: initialPosts}
+			renderTemplate(w, "home", data)
+		}
 	}
 }
