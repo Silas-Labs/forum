@@ -3,6 +3,7 @@ package services
 import (
 	"database/sql"
 	"errors"
+	"strings"
 
 	"forum/internals/models"
 )
@@ -73,7 +74,7 @@ func AddPost(db *sql.DB, post models.Post) error {
 
 func ViewPost(db *sql.DB) ([]models.Post, error) {
 	// prepare sql query
-	viewPost, err := db.Prepare("SELECT * FROM POSTS ORDER BY createdAt DESC")
+	viewPost, err := db.Prepare("SELECT posts.*,users.username  FROM POSTS JOIN users ON posts.userId=users.userId ORDER BY createdAt DESC")
 	if err != nil {
 		return nil, err
 	}
@@ -91,12 +92,15 @@ func ViewPost(db *sql.DB) ([]models.Post, error) {
 
 	// Read results
 	for posts.Next() {
+		// initialize post struct
 		var p models.Post
-		err := posts.Scan(&p.PostID, &p.UserID, &p.Title, &p.Content, &p.Category, &p.CreatedAt, &p.Image)
+		// write values to struct
+		err := posts.Scan(&p.PostID, &p.UserID, &p.Title, &p.Content, &p.Category, &p.CreatedAt, &p.Image, &p.Username)
 		if err != nil {
 			return nil, err
 		}
-
+		// Capitalize first letter
+		p.Username = strings.ToUpper(string(p.Username[0])) + p.Username[1:]
 		// append post to Allpost Slice
 		Allposts = append(Allposts, p)
 	}
@@ -135,7 +139,7 @@ func GetPostById(db *sql.DB, postID string) (models.Post, error) {
 
 	var p models.Post
 
-	//scan result into post struct
+	// scan result into post struct
 	err = row.Scan(&p.PostID, &p.UserID, &p.Title, &p.Content, &p.Category, &p.CreatedAt)
 	if err != nil {
 		return models.Post{}, err
