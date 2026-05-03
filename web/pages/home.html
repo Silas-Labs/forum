@@ -118,7 +118,7 @@
                 </div>
             </div>
             <form action="/post-comment" method="POST" class="my-comment-div">
-                <input class="comment-input" type="text" value="comment" name="comment" placeholder="write a comment....." required>
+                <input class="comment-input" type="text" name="comment" placeholder="write a comment....." required>
                 <input type="hidden" name="post-id" value="{{ .PostID }}">
                 <button class="b-submit" type="submit">submit</button>
             </form>
