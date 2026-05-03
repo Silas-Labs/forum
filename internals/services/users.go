@@ -3,10 +3,9 @@ package services
 import (
 	"database/sql"
 	"fmt"
+
 	"forum/internals/models"
 )
-
-
 
 func AddUser(db *sql.DB, user models.User) {
 	addUser, err := db.Prepare("INSERT INTO USERS VALUES(?,?,?,?,?)")
@@ -37,7 +36,7 @@ func GetUser(db *sql.DB, email string) (*models.User, error) {
 		return nil, err
 	}
 	for users.Next() {
-		err = users.Scan(&user.UserID, &user.Email, &user.Username, &user.Password, &user.Profile)
+		err = users.Scan(&user.UserID, &user.Email, &user.Username, &user.Password, &user.ProfilePicture)
 		if err != nil {
 			return nil, err
 		}
@@ -60,4 +59,4 @@ func EditUsers(db *sql.DB, user models.User) {
 	fmt.Println(users.RowsAffected())
 }
 
-//End User
+// End User
