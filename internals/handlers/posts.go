@@ -32,12 +32,13 @@ func CreatePostHandler(db *sql.DB) http.HandlerFunc {
 				Image:     r.FormValue("image"),
 			}
 
-			err := services.AddPost(db, newPost)
+			// err := services.AddPost(db, newPost)
 			
 			//Attempt writeDB function to write to table posts. Err will be nil if successful
-			err = services.AddPost(db, newPost)
+			err := services.AddPost(db, newPost)
 			if err != nil {
-				http.Error(w, "Could not save post"+err.Error(), http.StatusInternalServerError)
+			
+				http.Error(w, "Could not save post: "+err.Error(), http.StatusInternalServerError)
 				return
 			}
 

@@ -2,7 +2,7 @@ package services
 
 import (
 	"database/sql"
-	"fmt"
+	"errors"
 	"forum/internals/models"
 )
 
@@ -54,10 +54,9 @@ func GetPosts(db *sql.DB) ([]models.Post, error) {
 // Post start
 func AddPost(db *sql.DB, post models.Post) error {
 	//prepare add post sql statement with placeholders
-	addPost, err := db.Prepare("INSERT INTO POST(postId, userid, title, content, category, createdAt, image, comments) VALUES('?','?','?','?','?','?','?','?')")
+	addPost, err := db.Prepare("INSERT INTO POSTS(postId, userid, title, content, category, createdAt, image) VALUES(?,?,?,?,?,?,?)")
 	if err != nil {
-		fmt.Println("Error adding post: ", err)
-		return err
+		return errors.New("Error adding post: " + err.Error())
 	}
 
 	//close after user
@@ -66,15 +65,14 @@ func AddPost(db *sql.DB, post models.Post) error {
 	//execute sql query
 	_, err = addPost.Exec(post.PostID, post.UserID, post.Title, post.Content, post.Category, post.CreatedAt, post.Image)
 	if err != nil {
-		fmt.Println("Error creating table: ", err)
-		return err
+		return errors.New("Error creating table to add post: " + err.Error())
 	}
 	return nil
 }
 
 func ViewPost(db *sql.DB) ([]models.Post, error) {
 	//prepare sql query
-	viewPost, err := db.Prepare("SELECT * FROM POST")
+	viewPost, err := db.Prepare("SELECT * FROM POSTS")
 	if err != nil {
 		return nil, err
 	}
@@ -93,7 +91,7 @@ func ViewPost(db *sql.DB) ([]models.Post, error) {
 	//Read results
 	for posts.Next() {
 		var p models.Post
-		err := posts.Scan(&p.PostID, &p.UserID, &p.Title, &p.Content, &p.Category, &p.CreatedAt)
+		err := posts.Scan(&p.PostID, &p.UserID, &p.Title, &p.Content, &p.Category, &p.CreatedAt, &p.Image)
 		if err != nil {
 			return nil, err
 		}
@@ -106,7 +104,7 @@ func ViewPost(db *sql.DB) ([]models.Post, error) {
 
 func EditPost(db *sql.DB, post models.Post) error {
 	//prepare edit query
-	editPost, err := db.Prepare("UPDATE POST SET postId=?, userid=?, title=?, content=? , category=?, createdAt=?, image=?, comments=? WHERE postid=?")
+	editPost, err := db.Prepare("UPDATE POSTS SET postId=?, userid=?, title=?, content=? , category=?, createdAt=?, image=? WHERE postid=?")
 	if err != nil {
 		return err
 	}

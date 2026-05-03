@@ -131,7 +131,6 @@ func Logout(w http.ResponseWriter, r *http.Request) {
 		Expires: time.Unix(0, 0),
 	})
 	http.Redirect(w, r, "/", http.StatusSeeOther)
-	return
 }
 
 // Helper function to render templates to avoid code duplication
@@ -159,7 +158,7 @@ func HomeHandler(db *sql.DB) http.HandlerFunc {
 
 		initialPosts, err := services.ViewPost(db) // pass db, not nil
 		if err != nil {
-			http.Error(w, "Database error in home handler"+err.Error(), http.StatusInternalServerError)
+			http.Error(w, "Database error in home handler: "+err.Error(), http.StatusInternalServerError)
 			return
 		}
 		data := models.ResponseData{IsLoggedIn: isLoggedIn, Posts: initialPosts}

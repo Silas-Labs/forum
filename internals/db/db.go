@@ -43,7 +43,7 @@ func InitTables(db *sql.DB) error {
 		content TEXT NOT NULL,
 		category TEXT NOT NULL,
 		createdAt TEXT NOT NULL,
-		comments TEXT
+		image TEXT
 	)`
 	//Prepare statements for execution
 	users, err := db.Prepare(createUsers)
