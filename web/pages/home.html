@@ -21,7 +21,7 @@
             <div>
                 {{if .User}}
                 <div class="image-div">
-                    <p class="user-initial">{{}}</p>
+                    <p class="user-initial">{{.Initials}}</p>
                 </div>
                 <p>{{ .User.Username}}</p>
                 {{end}}

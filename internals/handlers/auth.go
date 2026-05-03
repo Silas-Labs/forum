@@ -7,7 +7,9 @@ import (
 	"fmt"
 	"html/template"
 	"net/http"
+	"strings"
 	"time"
+	"unicode"
 
 	"forum/internals/models"
 	"forum/internals/services"
@@ -56,8 +58,8 @@ func LoginHandler(db *sql.DB) http.HandlerFunc {
 			var currentUser models.User
 			currentUser.Email = user.Email
 			currentUser.Password = user.Password
-			currentUser.ProfilePicture = user.Profile
-			currentUser.UserID = user.UserId
+			currentUser.ProfilePicture = user.ProfilePicture
+			currentUser.UserID = user.UserID
 			currentUser.Username = user.Username
 
 			cookie := struct {
@@ -191,8 +193,16 @@ func HomeHandler(db *sql.DB) http.HandlerFunc {
 			json.Unmarshal([]byte(decoded), &cookies)
 			// Get user
 			user := cookies.User
-			// destructure to get user
-			data := models.ResponseData{IsLoggedIn: isLoggedIn, Posts: initialPosts, User: user}
+			initials := ""
+			// Get first Letter and change it to caps
+			for _, v := range user.Username {
+				if unicode.IsLetter(v) {
+					initials += strings.ToUpper(string(v))
+					break
+				}
+			}
+			// dpass template data to page
+			data := models.ResponseData{IsLoggedIn: isLoggedIn, Posts: initialPosts, User: user, Initials: initials}
 			renderTemplate(w, "home", data)
 		} else {
 			data := models.ResponseData{IsLoggedIn: isLoggedIn, Posts: initialPosts}
