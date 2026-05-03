@@ -33,7 +33,8 @@ func InitTables(db *sql.DB) error {
 		userId TEXT NOT NULL,
 		postId TEXT NOT NULL,
 		content TEXT NOT NULL,
-		createdAt TEXT NOT NULL
+		createdAt TEXT NOT NULL,
+		FOREIGN KEY (userId) REFERENCES users(userId) ON DELETE CASCADE
 	)`
 
 	createPosts := `CREATE TABLE IF NOT EXISTS posts(
@@ -43,7 +44,9 @@ func InitTables(db *sql.DB) error {
 		content TEXT NOT NULL,
 		category TEXT NOT NULL,
 		createdAt TEXT NOT NULL,
-		image TEXT
+		image TEXT,
+		FOREIGN KEY (userId) REFERENCES users(userId) ON DELETE CASCADE,
+    	FOREIGN KEY (postId) REFERENCES posts(postId) ON DELETE CASCADE
 	)`
 	//Prepare statements for execution
 	users, err := db.Prepare(createUsers)
