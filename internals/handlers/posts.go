@@ -2,6 +2,8 @@ package handlers
 
 import (
 	"database/sql"
+	"encoding/base64"
+	"encoding/json"
 	"html/template"
 	"net/http"
 	"strings"
@@ -41,9 +43,16 @@ func CreatePostHandler(db *sql.DB) http.HandlerFunc {
 				return
 			}
 
+			cookieString,_ := base64.StdEncoding.DecodeString(cookie.Value)
+			cookies := struct {
+				Cookie_id string
+				User      models.User
+			}{}
+			json.Unmarshal([]byte(cookieString),&cookies)
+
 			newPost := models.Post{
 				PostID:    utils.GenerateUUID(),
-				UserID:    utils.GenerateUUID(),
+				UserID:    cookies.User.UserID,
 				Title:     r.FormValue("title"),
 				Content:   r.FormValue("content"),
 				Category:  r.FormValue("category"),
