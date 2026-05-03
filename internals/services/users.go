@@ -6,11 +6,7 @@ import (
 	"forum/internals/models"
 )
 
-type User struct {
-	Email    string
-	Password string
-	UserId   string
-}
+
 
 func AddUser(db *sql.DB, user models.User) {
 	addUser, err := db.Prepare("INSERT INTO USERS VALUES(?,?,?,?,?)")
@@ -27,9 +23,9 @@ func AddUser(db *sql.DB, user models.User) {
 	fmt.Println(result.LastInsertId())
 }
 
-func GetUser(db *sql.DB, email string) (*User, error) {
-	user := &User{}
-	viewUsers, err := db.Prepare("SELECT userId, email,password FROM USERS WHERE email=?")
+func GetUser(db *sql.DB, email string) (*models.User, error) {
+	user := &models.User{}
+	viewUsers, err := db.Prepare("SELECT * FROM USERS WHERE email=?")
 	if err != nil {
 		fmt.Println("Error retrieving user: ", err)
 		return nil, err
@@ -41,7 +37,7 @@ func GetUser(db *sql.DB, email string) (*User, error) {
 		return nil, err
 	}
 	for users.Next() {
-		err = users.Scan(&user.UserId, &user.Email, &user.Password)
+		err = users.Scan(&user.UserID, &user.Email, &user.Username, &user.Password, &user.Profile)
 		if err != nil {
 			return nil, err
 		}
