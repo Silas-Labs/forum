@@ -135,8 +135,8 @@ func GetPostById(db *sql.DB, postID string) (models.Post, error) {
 
 	var p models.Post
 
-	// scan result into post struct
-	err = row.Scan(&p.PostID, &p.UserID, &p.Title, &p.Content, &p.Category, &p.CreatedAt)
+	//scan result into post struct
+	err = row.Scan(&p.PostID, &p.UserID, &p.Title, &p.Content, &p.Category, &p.CreatedAt, &p.Image)
 	if err != nil {
 		return models.Post{}, err
 	}
