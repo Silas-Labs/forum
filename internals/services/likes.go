@@ -2,6 +2,8 @@ package services
 
 import (
 	"database/sql"
+	"fmt"
+
 	"forum/internals/models"
 )
 
@@ -39,7 +41,7 @@ func HasUserLiked(db *sql.DB, userID string, postID string) (bool, error) {
 		return false, err
 	}
 	return true, nil
-}	
+}
 
 func GetLikeCount(db *sql.DB, postID string) (int, error) {
 	var count int
@@ -48,4 +50,54 @@ func GetLikeCount(db *sql.DB, postID string) (int, error) {
 		return 0, err
 	}
 	return count, nil
+}
+
+func ViewByLikes(db *sql.DB) ([]models.Post, error) {
+	viewLikes, err := db.Prepare(`SELECT 
+		p.postId,
+		p.userId,
+		p.title,
+		p.content,
+		p.category,
+		p.createdAt,
+		p.image,
+    COUNT(l.likeId) AS like_count
+	FROM posts p
+	LEFT JOIN likes l 
+    ON p.postId = l.postId
+	GROUP BY 
+		p.postId, p.userId, p.title, p.content, 
+		p.category, p.createdAt, p.image
+	ORDER BY like_count DESC;`)
+	if err != nil {
+		fmt.Println("Error viewing by likes: ", err)
+		return nil, err
+	}
+	defer viewLikes.Close()
+	likes, err := viewLikes.Query()
+	if err != nil {
+		fmt.Println("Error retrieving users: ", err)
+		return nil, err
+	}
+
+	posts := []models.Post{}
+	for likes.Next() {
+		var p models.Post
+		var likeCount int
+
+		err := likes.Scan(&p.PostID,
+			&p.UserID,
+			&p.Title,
+			&p.Content,
+			&p.Category,
+			&p.CreatedAt,
+			&p.Image,
+			&likeCount)
+		if err != nil {
+			return nil, err
+		}
+		posts = append(posts, p)
+
+	}
+	return posts, nil
 }
