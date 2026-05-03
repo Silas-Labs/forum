@@ -6,6 +6,7 @@ type ResponseData struct {
 	Likes      []Like
 	Comments   []Comment
 	User       User
+	Initials   string
 }
 
 type User struct {
