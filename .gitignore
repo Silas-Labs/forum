@@ -1,7 +1,11 @@
-# exclude database files
-internals/db/data/forum.db
+# Ignore the SQLite database file
+*.db
 
-# exclude environment variable file
-.env
+# Ignore local binary created by 'make build'
+forum
 
-
+# Standard Go ignores
+bin/
+obj/
+vendor/
+.exe
