@@ -2,6 +2,7 @@ package services
 
 import (
 	"database/sql"
+	"fmt"
 	"forum/internals/models"
 )
 
@@ -46,4 +47,26 @@ func GetPosts(db *sql.DB) ([]models.Post, error) {
 		posts = append(posts, p)
 	}
 	return posts, nil
+}
+
+func GetPostById(db *sql.DB, postId string) (*models.Post, error) {
+	post := &models.Post{}
+	viewPost, err := db.Prepare("SELECT * FROM POSTS WHERE postId=?")
+	if err != nil {
+		fmt.Println("Error retrieving post: ", err)
+		return nil, err
+	}
+	defer viewPost.Close()
+	posts, err := viewPost.Query(postId)
+	if err != nil {
+		fmt.Println("Error retrieving post: ", err)
+		return nil, err
+	}
+	for posts.Next() {
+		err = posts.Scan(&post.PostID, &post.UserID, &post.Title, &post.Content, &post.Category, &post.CreatedAt, &post.Image)
+		if err != nil {
+			return nil, err
+		}
+	}
+	return post, nil
 }

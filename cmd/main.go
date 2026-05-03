@@ -22,13 +22,13 @@ func main() {
 	defer db.Close()
 
 	http.Handle("/static/", http.StripPrefix("/static/", http.FileServer(http.Dir("web/static/"))))
-	http.HandleFunc("/", handlers.HomeHandler)
+	http.HandleFunc("/", handlers.HomeHandler(db))
 	http.HandleFunc("/login", handlers.LoginHandler(db))
 	http.HandleFunc("/register", handlers.RegisterHandler(db))
 	http.HandleFunc("/logout", handlers.Logout)
 	http.HandleFunc("/post/create", handlers.CreatePostHandler(db))
 	http.HandleFunc("/posts", handlers.AllPostsHandler(db))
-	http.HandleFunc("/post-comment", middleware.Authorize(handlers.PostComments))
+	http.HandleFunc("/post-comment", middleware.Authorize(middleware.Handler(handlers.CommentHandler(db))))
 
 	fmt.Println("Server is running on http://localhost:8080")
 	http.ListenAndServe(":8080", nil)

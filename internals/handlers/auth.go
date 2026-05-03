@@ -9,7 +9,9 @@ import (
 
 	DB "forum/internals/db"
 	"forum/internals/models"
+	"forum/internals/services"
 	"forum/pkg/utils"
+
 	"github.com/gofrs/uuid"
 )
 
@@ -157,11 +159,18 @@ func renderTemplate(w http.ResponseWriter, tmpl string, data interface{}) {
 	}
 }
 
-func HomeHandler(w http.ResponseWriter, r *http.Request) {
-	_, err := r.Cookie("user_session")
-	isLoggedIn := err == nil
+func HomeHandler(db *sql.DB) http.HandlerFunc {
+	return func(w http.ResponseWriter, r *http.Request) {
+		_, err := r.Cookie("user_session")
+		isLoggedIn := err == nil
 
-	data := models.ResponseData{IsLoggedIn: isLoggedIn}
-	renderTemplate(w, "home", data)
-	fmt.Println("in home")
+		initialPosts, err := services.ViewPost(db) // pass db, not nil
+		if err != nil {
+			http.Error(w, "Database error in home handler"+err.Error(), http.StatusInternalServerError)
+			return
+		}
+		data := models.ResponseData{IsLoggedIn: isLoggedIn, Posts: initialPosts}
+		renderTemplate(w, "home", data)
+		fmt.Println("in home")
+	}
 }

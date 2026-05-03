@@ -3,9 +3,8 @@ package services
 import (
 	"errors"
 	"forum/internals/models"
-	"database/sql"
 )
 
-func PostCommentService(comment models.Comment, db *sql.DB) error {
-	
+func PostCommentService(comment models.Comment) error {
+	return errors.New("Not implemented yet")
 }
