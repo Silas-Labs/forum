@@ -163,6 +163,5 @@ func HomeHandler(db *sql.DB) http.HandlerFunc {
 		}
 		data := models.ResponseData{IsLoggedIn: isLoggedIn, Posts: initialPosts}
 		renderTemplate(w, "home", data)
-		fmt.Println("in home")
 	}
 }
