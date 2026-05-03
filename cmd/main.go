@@ -34,7 +34,7 @@ func main() {
 	http.HandleFunc("/vote/dislike", middleware.Authorize(middleware.Handler(handlers.DislikeHandler(db))))
 
 	fmt.Println("Server is running on http://localhost:8080")
-	if err := http.ListenAndServe(":8000", nil); err != nil {
+	if err:=http.ListenAndServe(":8080", nil); err != nil {
 		fmt.Println("Server Error: ", err)
 	}
 }

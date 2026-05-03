@@ -13,7 +13,7 @@ import (
 
 	"forum/internals/models"
 	"forum/internals/services"
-	"forum/pkg/utils"
+	"forum/internals/utils"
 
 	"github.com/gofrs/uuid"
 )
@@ -23,22 +23,6 @@ func LoginHandler(db *sql.DB) http.HandlerFunc {
 		if r.Method == "POST" {
 			email := r.FormValue("email")
 			password := r.FormValue("password")
-
-			// Validate using temp credentials
-			// emailErr := utils.VerifyEmail(email)
-			// passwordErr := utils.VerifyPassword(password)
-
-			/*if emailErr != nil || passwordErr != nil {
-				error := "Invalid credentials"
-				if emailErr != nil {
-					error = emailErr.Error()
-				} else if passwordErr != nil {
-					error = passwordErr.Error()
-				}
-				renderTemplate(w, "login", map[string]interface{}{"Error": error})
-				fmt.Println(emailErr, passwordErr)
-				return
-			}*/
 
 			// get user from db
 			user, err := services.GetUser(db, email)
