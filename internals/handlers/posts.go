@@ -43,12 +43,12 @@ func CreatePostHandler(db *sql.DB) http.HandlerFunc {
 				return
 			}
 
-			cookieString,_ := base64.StdEncoding.DecodeString(cookie.Value)
+			cookieString, _ := base64.StdEncoding.DecodeString(cookie.Value)
 			cookies := struct {
 				Cookie_id string
 				User      models.User
 			}{}
-			json.Unmarshal([]byte(cookieString),&cookies)
+			json.Unmarshal([]byte(cookieString), &cookies)
 
 			newPost := models.Post{
 				PostID:    utils.GenerateUUID(),
@@ -60,7 +60,7 @@ func CreatePostHandler(db *sql.DB) http.HandlerFunc {
 				Image:     r.FormValue("image"),
 			}
 
-			//Attempt writeDB function to write to table posts. Err will be nil if successful
+			// Attempt writeDB function to write to table posts. Err will be nil if successful
 			err = services.AddPost(db, newPost)
 			if err != nil {
 
@@ -105,6 +105,64 @@ func AllPostsHandler(db *sql.DB) http.HandlerFunc {
 }
 
 func FilterByCategory(db *sql.DB) http.HandlerFunc {
+	return func(w http.ResponseWriter, r *http.Request) {
+		tmpl, err := template.ParseFiles("web/pages/base.html", "web/pages/home.html")
+		if err != nil {
+			http.Error(w, "Template error", http.StatusInternalServerError)
+			return
+		}
+
+		data.Posts, _ = services.ViewPost(db)
+		_ = tmpl
+
+		filtered := []models.Post{}
+
+		category := r.URL.Query().Get("q")
+
+		for _, v := range data.Posts {
+			if strings.Contains(strings.ToLower(v.Category), strings.ToLower(category)) {
+				filtered = append(filtered, v)
+			}
+		}
+		isLoggedIn, _ := r.Cookie("user_session")
+
+		data := models.ResponseData{IsLoggedIn: isLoggedIn == nil, Posts: filtered}
+
+		// Execute template and pass in data
+		renderTemplate(w, "home", data)
+	}
+}
+
+func SortByLikes(db *sql.DB) http.HandlerFunc {
+	return func(w http.ResponseWriter, r *http.Request) {
+		tmpl, err := template.ParseFiles("web/pages/base.html", "web/pages/home.html")
+		if err != nil {
+			http.Error(w, "Template error", http.StatusInternalServerError)
+			return
+		}
+
+		data.Posts, _ = services.ViewPost(db)
+		_ = tmpl
+
+		filtered := []models.Post{}
+
+		category := r.URL.Query().Get("q")
+
+		for _, v := range data.Posts {
+			if strings.Contains(strings.ToLower(v.Category), strings.ToLower(category)) {
+				filtered = append(filtered, v)
+			}
+		}
+		isLoggedIn, _ := r.Cookie("user_session")
+
+		data := models.ResponseData{IsLoggedIn: isLoggedIn == nil, Posts: filtered}
+
+		// Execute template and pass in data
+		renderTemplate(w, "home", data)
+	}
+}
+
+func SortByComments(db *sql.DB) http.HandlerFunc {
 	return func(w http.ResponseWriter, r *http.Request) {
 		tmpl, err := template.ParseFiles("web/pages/base.html", "web/pages/home.html")
 		if err != nil {
