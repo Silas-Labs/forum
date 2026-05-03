@@ -25,6 +25,7 @@ type Post struct {
 	Category  string
 	CreatedAt string
 	Image     string
+	Username  string
 }
 
 type Comment struct {
