@@ -22,6 +22,11 @@ func CreatePostHandler(db *sql.DB) http.HandlerFunc {
 	return func(w http.ResponseWriter, r *http.Request) {
 		// 1. If the user is just trying to VIEW the page (clicking the link)
 		if r.Method == http.MethodGet {
+			cookie, err := r.Cookie("user_session")
+			if err != nil || cookie.Value == "" {
+				http.Redirect(w, r, "/login", http.StatusSeeOther)
+				return
+			}
 			// Replace "post.html" with the correct path to your template
 			// Ensure you are using your template execution logic here
 			renderTemplate(w, "post", nil)
@@ -30,6 +35,12 @@ func CreatePostHandler(db *sql.DB) http.HandlerFunc {
 
 		// 2. If the user is SUBMITTING the form
 		if r.Method == http.MethodPost {
+			cookie, err := r.Cookie("user_session")
+			if err != nil || cookie.Value == "" {
+				http.Redirect(w, r, "/login", http.StatusSeeOther)
+				return
+			}
+
 			newPost := models.Post{
 				PostID:    utils.GenerateUUID(),
 				UserID:    utils.GenerateUUID(),
@@ -41,9 +52,9 @@ func CreatePostHandler(db *sql.DB) http.HandlerFunc {
 			}
 
 			// err := services.AddPost(db, newPost)
-
-			// Attempt writeDB function to write to table posts. Err will be nil if successful
-			err := services.AddPost(db, newPost)
+			
+			//Attempt writeDB function to write to table posts. Err will be nil if successful
+			err = services.AddPost(db, newPost)
 			if err != nil {
 
 				http.Error(w, "Could not save post: "+err.Error(), http.StatusInternalServerError)
