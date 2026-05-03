@@ -1,15 +1,16 @@
 package services
 
 import (
-	"errors"
 	"database/sql"
+	"errors"
 	"fmt"
+
 	"forum/internals/models"
 )
 
 // Comment start
 func AddComment(db *sql.DB, comment models.Comment) error {
-	addComment, err := db.Prepare("INSERT INTO COMMENTS(commentId,userId,postId,content,createdAt) VALUES('?','?','?','?','?')")
+	addComment, err := db.Prepare("INSERT INTO COMMENTS(commentId,userId,postId,content,createdAt) VALUES(?,?,?,?,?)")
 	if err != nil {
 		return errors.New("Error adding comment: " + err.Error())
 	}
@@ -53,4 +54,4 @@ func EditComment(db *sql.DB, comment models.Comment) {
 	fmt.Println(result.LastInsertId())
 }
 
-//Comment End
+// Comment End
