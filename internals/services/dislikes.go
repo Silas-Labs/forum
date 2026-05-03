@@ -22,7 +22,7 @@ func AddDislike(db *sql.DB, dislike models.Dislike) error {
 
 func GetDislikeCount(db *sql.DB, postID string) (int, error) {
 	var count int
-	err := db.QueryRow("SELECT SUM(counts) FROM dislikes WHERE postId = ?", postID).Scan(&count)
+	err := db.QueryRow("SELECT SUM(*) FROM dislikes WHERE postId = ?", postID).Scan(&count)
 	if err != nil {
 		return 0, err
 	}

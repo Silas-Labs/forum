@@ -33,7 +33,7 @@ func LikeHandler(db *sql.DB) http.HandlerFunc {
 func DislikeHandler(db *sql.DB) http.HandlerFunc {
 	return func(w http.ResponseWriter, r *http.Request) {
 		if r.Method == http.MethodPost {
-			postID := r.FormValue("post-id")
+			postID := r.FormValue("post_id")
 			userID := r.FormValue("user_id")
 			dislike := models.Dislike {
 				DislikeID: utils.GenerateUUID(),

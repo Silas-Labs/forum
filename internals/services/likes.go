@@ -22,7 +22,7 @@ func AddLike(db *sql.DB, like models.Like) error {
 
 func GetLikeCount(db *sql.DB, postID string) (int, error) {
 	var count int
-	err := db.QueryRow("SELECT SUM(counts) FROM likes WHERE postId = ?", postID).Scan(&count)
+	err := db.QueryRow("SELECT SUM(*) FROM likes WHERE postId = ?", postID).Scan(&count)
 	if err != nil {
 		return 0, err
 	}
