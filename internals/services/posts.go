@@ -3,6 +3,7 @@ package services
 import (
 	"database/sql"
 	"errors"
+
 	"forum/internals/models"
 )
 
@@ -53,16 +54,16 @@ func GetPosts(db *sql.DB) ([]models.Post, error) {
 
 // Post start
 func AddPost(db *sql.DB, post models.Post) error {
-	//prepare add post sql statement with placeholders
+	// prepare add post sql statement with placeholders
 	addPost, err := db.Prepare("INSERT INTO POSTS(postId, userid, title, content, category, createdAt, image) VALUES(?,?,?,?,?,?,?)")
 	if err != nil {
 		return errors.New("Error adding post: " + err.Error())
 	}
 
-	//close after user
+	// close after user
 	defer addPost.Close()
 
-	//execute sql query
+	// execute sql query
 	_, err = addPost.Exec(post.PostID, post.UserID, post.Title, post.Content, post.Category, post.CreatedAt, post.Image)
 	if err != nil {
 		return errors.New("Error creating table to add post: " + err.Error())
@@ -71,24 +72,24 @@ func AddPost(db *sql.DB, post models.Post) error {
 }
 
 func ViewPost(db *sql.DB) ([]models.Post, error) {
-	//prepare sql query
-	viewPost, err := db.Prepare("SELECT * FROM POSTS")
+	// prepare sql query
+	viewPost, err := db.Prepare("SELECT * FROM POSTS ORDER BY createdAt DESC")
 	if err != nil {
 		return nil, err
 	}
-	//close on complete
+	// close on complete
 	defer viewPost.Close()
 
-	//execute query all posts
+	// execute query all posts
 	posts, err := viewPost.Query()
 	if err != nil {
 		return nil, err
 	}
 
-	//slice to hold all posts
+	// slice to hold all posts
 	var Allposts []models.Post
 
-	//Read results
+	// Read results
 	for posts.Next() {
 		var p models.Post
 		err := posts.Scan(&p.PostID, &p.UserID, &p.Title, &p.Content, &p.Category, &p.CreatedAt, &p.Image)
@@ -96,22 +97,22 @@ func ViewPost(db *sql.DB) ([]models.Post, error) {
 			return nil, err
 		}
 
-		//append post to Allpost Slice
+		// append post to Allpost Slice
 		Allposts = append(Allposts, p)
 	}
 	return Allposts, nil
 }
 
 func EditPost(db *sql.DB, post models.Post) error {
-	//prepare edit query
+	// prepare edit query
 	editPost, err := db.Prepare("UPDATE POSTS SET postId=?, userid=?, title=?, content=? , category=?, createdAt=?, image=? WHERE postid=?")
 	if err != nil {
 		return err
 	}
-	//close statement after use
+	// close statement after use
 	defer editPost.Close()
 
-	//pass post data to update and execute update
+	// pass post data to update and execute update
 	_, err = editPost.Exec(post.PostID, post.UserID, post.Title, post.Content, post.Category, post.CreatedAt, post.Image)
 	if err != nil {
 		return err
@@ -121,20 +122,20 @@ func EditPost(db *sql.DB, post models.Post) error {
 }
 
 func GetPostById(db *sql.DB, postID string) (models.Post, error) {
-	//prepare query to get post by id
+	// prepare query to get post by id
 	getPost, err := db.Prepare("SELECT * FROM POSTS WHERE postId=?")
 	if err != nil {
 		return models.Post{}, err
 	}
-	//close statement after use
+	// close statement after use
 	defer getPost.Close()
 
-	//execute query with postID as parameter
+	// execute query with postID as parameter
 	row := getPost.QueryRow(postID)
 
 	var p models.Post
 
-	//scan result into post struct
+	// scan result into post struct
 	err = row.Scan(&p.PostID, &p.UserID, &p.Title, &p.Content, &p.Category, &p.CreatedAt)
 	if err != nil {
 		return models.Post{}, err
@@ -142,4 +143,5 @@ func GetPostById(db *sql.DB, postID string) (models.Post, error) {
 
 	return p, nil
 }
-//Post End
+
+// Post End
