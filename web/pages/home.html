@@ -74,54 +74,49 @@
         </div>
     </div>
     <div class="main-content-div">
-        <div></div>
+        {{range .Posts}}
         <div class="post-main-cont">
             <div class="user-post-profile">
                 <span style="border: 0.3rem solid var(--primary-color); border-radius: 50%; height: 4rem; width: 4rem; display: flex; align-items: center; justify-content: center;">
                     <img class="user-post-image" src="/static/icons/maodongo.jpeg" alt="user image">
                 </span>
                 <div>
-                    <p class="username">Maxwel Odongo</p>
-                    <p>posted on 17th April 2026</p>
+                    <p>Posted on {{ .CreatedAt }}</p>
                 </div>
             </div>
             <div>
-                <p class="post-title">Daily motivations</p>
-                <p class="post-text">The world is a small place just look at it like an egg</p>
+                <p class="post-title">{{ .Title }}</p>
+                <p class="post-text">{{ .Content }}</p>
             </div>
             <div class="post-image-div">
                 <img class="post-image" src="/static/icons/ai-brain.jpg" alt="post image">
             </div>
             <div class="interactions">
-                <div class="interactions-elem" id="comment-div" onclick="toggleComments()">
+                <div class="interactions-elem">
                     <img class="like" src="/static/icons/forum_16dp_999999_FILL0_wght400_GRAD0_opsz20.svg" alt="comment">
                     <p class="number">45</p>
                 </div>
                 <div class="interactions-elem">
-                    <a class="like" href="/like-post?post_id=2">
-                        <img class="like" src="/static/icons/thumb_up_16dp_999999_FILL0_wght400_GRAD0_opsz20.svg" alt="thumbs up">
-                    </a>
+                    <img class="like" src="/static/icons/thumb_up_16dp_999999_FILL0_wght400_GRAD0_opsz20.svg" alt="thumbs up">
                     <p class="number">463</p>
                 </div>
                  <div class="interactions-elem">
-                    <a class="likes" href="/like-post?post_id=2">
-                        <img class="like" src="/static/icons/thumb_down_16dp_999999_FILL0_wght400_GRAD0_opsz20.svg" alt="thumbs down">
-                    </a>
+                    <img class="like" src="/static/icons/thumb_down_16dp_999999_FILL0_wght400_GRAD0_opsz20.svg" alt="thumbs down">
                     <p class="number">463</p>
                 </div>
             </div>
-            <div class="comment-section">
-                <form action="/post-comment" method="POST" class="my-comment-div">
+            <form action="/post-comment" method="POST" class="my-comment-div">
                 <input class="comment-input" type="text" value="comment" name="comment" placeholder="write a comment....." required>
+                <input type="hidden" name="post-id" value="{{ .PostID }}">
                 <button class="b-submit" type="submit">submit</button>
             </form>
-            </div>
         </div>
+        {{end}}
     </div>
     <div class="right-bar-main">
-        <a class="post-btn-link" href="/post/create">
-            create post
-        </a>
+        <form action="/post/create" method="GET">
+            <button class="btn-create-post" type="submit">Create New Post</button>
+        </form>
         <p class="filter-title">Ordered By</p>
         <div class="filter-by">
             <a href="/trending">Trending</a>
@@ -131,7 +126,6 @@
         </div>
     </div>
 </section>
-<script src="/static/js/script.js"></script>
 </body>
 </html>
 {{end}}

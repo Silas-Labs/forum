@@ -6,8 +6,7 @@ import (
 
 	DB "forum/internals/db"
 	"forum/internals/handlers"
-	m "forum/internals/middleware"
-	"forum/internals/repository"
+	"forum/internals/middleware"
 )
 
 func main() {
@@ -20,21 +19,16 @@ func main() {
 		return
 	}
 	DB.InitTables(db)
-	repo := &repository.ForumRepository{Repo: db}
-	handlerConn := &handlers.ConsumeRepo{Repo:repo}
 	defer db.Close()
 
 	http.Handle("/static/", http.StripPrefix("/static/", http.FileServer(http.Dir("web/static/"))))
-	http.HandleFunc("/", handlers.HomeHandler)
-	http.HandleFunc("/login", handlerConn.LoginHandler)
-	http.HandleFunc("/register", handlerConn.RegisterHandler)
+	http.HandleFunc("/", handlers.HomeHandler(db))
+	http.HandleFunc("/login", handlers.LoginHandler(db))
+	http.HandleFunc("/register", handlers.RegisterHandler(db))
 	http.HandleFunc("/logout", handlers.Logout)
-	http.HandleFunc("/post/create", m.Authorize(handlerConn.CreatePostHandler))
-	http.HandleFunc("/posts", handlerConn.AllPostsHandler)
-	http.HandleFunc("/post-comment", m.Authorize(handlers.PostComments))
-	http.HandleFunc("/like-post", m.Authorize(handlerConn.AddLike))
-	http.HandleFunc("/dislike-post", m.Authorize(handlerConn.DisLike))
-
+	http.HandleFunc("/post/create", handlers.CreatePostHandler(db))
+	http.HandleFunc("/posts", handlers.AllPostsHandler(db))
+	http.HandleFunc("/post-comment", middleware.Authorize(middleware.Handler(handlers.CommentHandler(db))))
 
 	fmt.Println("Server is running on http://localhost:8080")
 	http.ListenAndServe(":8080", nil)

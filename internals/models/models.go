@@ -29,7 +29,6 @@ type Post struct {
 	Category  string
 	CreatedAt string
 	Image     string
-	Comments  []Comment
 }
 
 type Comment struct {
