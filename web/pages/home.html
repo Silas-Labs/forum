@@ -19,10 +19,12 @@
         {{if .IsLoggedIn}}
         <div class="user-profile-cont">
             <div>
+                {{if .User}}
                 <div class="image-div">
-                    <p class="user-initial">M</p>
+                    <p class="user-initial">{{.Initials}}</p>
                 </div>
-                <p>Maxwel odongo</p>
+                <p>{{ .User.Username}}</p>
+                {{end}}
             </div>
             <div class="logout-div">
                 <a href="/logout">
