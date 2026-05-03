@@ -1,8 +1,7 @@
 package models
 
 import (
-	"time"
-
+	
 	"forum/pkg/utils"
 )
 
@@ -36,7 +35,7 @@ type Comment struct {
 	UserID    string
 	PostID    string
 	Content   string
-	CreatedAt time.Time
+	CreatedAt string
 }
 
 type Like struct {
