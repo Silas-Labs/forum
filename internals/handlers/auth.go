@@ -7,8 +7,8 @@ import (
 	"net/http"
 	"time"
 
-	DB "forum/internals/db"
 	"forum/internals/models"
+	"forum/internals/services"
 	"forum/pkg/utils"
 	"github.com/gofrs/uuid"
 )
@@ -36,7 +36,7 @@ func LoginHandler(db *sql.DB) http.HandlerFunc {
 			}*/
 
 			//get user from db
-			user, err := DB.GetUser(db, email)
+			user, err := services.GetUser(db, email)
 			if err != nil {
 				fmt.Println("Error fetching user", err)
 				return
@@ -106,13 +106,7 @@ func RegisterHandler(database *sql.DB) http.HandlerFunc {
 				ProfilePicture: "",
 			}
 
-			fmt.Println(newuser)
-
-			err := DB.AddUser(database, newuser)
-			if err != nil {
-				renderTemplate(w, "register", map[string]interface{}{"Error": "Error creating user: " + err.Error()})
-				return
-			}
+			services.AddUser(database, newuser)
 
 			// Registration successful (temp credentials)
 			http.Redirect(w, r, "/login", http.StatusSeeOther)
