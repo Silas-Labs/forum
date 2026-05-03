@@ -46,7 +46,7 @@ func LoginHandler(db *sql.DB) http.HandlerFunc {
 			//compare password and hash
 			if !utils.ComparePass(password, user.Password) {
 				error := "Incorrect username or password"
-				renderTemplate(w, "login", map[string]any{"Error": error})
+				renderTemplate(w, "base", map[string]any{"Error": error})
 				return
 			}
 

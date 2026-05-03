@@ -10,6 +10,7 @@ type ResponseData struct {
 	Posts      []Post
 	Likes      []Like
 	Comments   []Comment
+	Error string
 }
 
 type PostPageData struct {

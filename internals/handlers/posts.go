@@ -6,6 +6,7 @@ import (
 	"forum/internals/services"
 	"forum/internals/utils"
 	"html/template"
+	"fmt"
 	"net/http"
 	"time"
 )
@@ -57,7 +58,6 @@ func CreatePostHandler(db *sql.DB) http.HandlerFunc {
 	}
 }
 
-
 func ViewPostHandler(db *sql.DB) http.HandlerFunc {
     return func(w http.ResponseWriter, r *http.Request) {
         if r.Method != http.MethodGet {
@@ -65,23 +65,14 @@ func ViewPostHandler(db *sql.DB) http.HandlerFunc {
             return
         }
 
-        postID := r.FormValue("")
-        if postID == "" {
-            http.Error(w, "Missing post ID", http.StatusBadRequest)
-            return
-        }
+        postID := r.URL.Query().Get("post_id")
+        fmt.Println("postID received:", postID)
 
         post, err := services.GetPostById(db, postID)
-        if err != nil {
-            http.Error(w, "Post not found: "+err.Error(), http.StatusNotFound)
-            return
-        }
+        fmt.Println("post fetched:", post, "err:", err)
 
         comments, err := services.GetCommentsByPostID(db, postID)
-        if err != nil {
-            http.Error(w, "Could not load comments: "+err.Error(), http.StatusInternalServerError)
-            return
-        }
+        fmt.Println("comments fetched:", len(comments), "err:", err)
 
         _, cookieErr := r.Cookie("user_session")
         data := models.PostPageData{
@@ -90,7 +81,8 @@ func ViewPostHandler(db *sql.DB) http.HandlerFunc {
             Comments:   comments,
         }
 
-        renderTemplate(w, "post", data)
+        fmt.Println("rendering comments template with data:", data)
+        renderTemplate(w, "comments", data)
     }
 }
 

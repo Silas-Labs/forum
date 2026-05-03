@@ -1,23 +1,93 @@
 {{ define "base" }}
-
 <!DOCTYPE html>
-<html>
-    <head>
-        <title> 
-            {{ block "title" .}}
-                forum
-            {{ end }}
-        </title>
-        {{ block "head" .}}{{ end }}
-    </head>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <link rel="stylesheet" href="/static/css/index.css">
+    <link rel="stylesheet"
+        href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:opsz,wght,FILL,GRAD@20..48,100..700,0..1,-50..200&icon_names=search" />
+</head>
+<body>
+<nav class="nav-bar-cont">
+    <div class="display-nav-bar">
+        <p class="logo">Forum</p>
+        <div>
+            <input type="search" name="" class="search-input">
+        </div>
+        {{if .IsLoggedIn}}
+        <div class="user-profile-cont">
+            <div>
+                <div class="image-div">
+                    <p class="user-initial">M</p>
+                </div>
+                <p>Maxwel odongo</p>
+            </div>
+            <div class="logout-div">
+                <a href="/logout">
+                    <img class="logout-icon" src="/static/icons/logout.png" alt="logout">
+                    <p>Logout</p>
+                </a>
+            </div>
+        </div>
+        {{else}}
+        <div class="display-btns">
+            <a href="/register">
+                <button class="btn sign-up-btn">sign up</button>
+            </a>
+            <a href="/login">
+                <button class="btn login-btn">login</button>
+            </a>
+        </div>
+        {{end}}
+    </div>
+</nav>
+<section class="main-content-cont">
+    <div class="left-bar-main-cont">
+        <p class="topics">Available Post Topics</p>
+        <div>
+            <div class="single-sub-forum">
+                <p>Technology/IT</p>
+                <button class="btn-join">see more</button>
+            </div>
+            <div class="single-sub-forum">
+                <p>Social & Community</p>
+                <button class="btn-join">see more</button>
+            </div>
+            <div class="single-sub-forum">
+                <p>Health & Research</p>
+                <button class="btn-join">see more</button>
+            </div>
+            <div class="single-sub-forum">
+                <p>Business</p>
+                <button class="btn-join">see more</button>
+            </div>
+            <div class="single-sub-forum">
+                <p>Agriculture</p>
+                <button class="btn-join">see more</button>
+            </div>
+            <div class="single-sub-forum">
+                <p>Other</p>
+                <button class="btn-join">see more</button>
+            </div>
+        </div>
+    </div>
 
-    <body>
-        <main>
-            {{ template "contents" }}
-        </main>
-    </body>
+    {{template "contents" .}}
+
+    <div class="right-bar-main">
+        <form action="/post/create" method="GET">
+            <button class="btn-create-post" type="submit">Create New Post</button>
+        </form>
+        <p class="filter-title">Ordered By</p>
+        <div class="filter-by">
+            <a href="/trending">Trending</a>
+            <a href="/">Latest post</a>
+            <a href="/most-liked">Most liked post</a>
+            <a href="/most-commented">Most commented post</a>
+        </div>
+    </div>
+</section>
+</body>
 </html>
-
 {{ end }}
-
-

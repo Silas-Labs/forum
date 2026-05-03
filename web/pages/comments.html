@@ -1,20 +1,34 @@
-{{define"contents"}}
+{{define "contents"}}
+<style>
+  .comments-wrap { max-width: 640px; margin: 0 auto; padding: 2rem 1rem; }
+  .post-card { background: #fff; border: 0.5px solid #e5e5e5; border-radius: 12px; padding: 1.5rem; margin-bottom: 2rem; }
+  .category-badge { display: inline-block; font-size: 11px; font-weight: 500; padding: 3px 10px; border-radius: 999px; background: #EEEDFE; color: #3C3489; margin-bottom: 12px; }
+  .avatar { width: 36px; height: 36px; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-size: 12px; font-weight: 500; flex-shrink: 0; background: #EEEDFE; color: #3C3489; }
+  .comment-item { display: flex; gap: 12px; padding: 1rem 0; border-bottom: 0.5px solid #e5e5e5; }
+  .comment-item:last-child { border-bottom: none; }
+</style>
 
-<div>
-    <div>
-        <h1>{{.Post.Title}}</h1>
-        <p>{{.Post.Content}}</p>
-        <p>Posted on {{.Post.CreatedAt}}</p>
+<div class="comments-wrap">
 
+  <div class="post-card" style="margin-top: 1rem;">
+    <span class="category-badge">{{.Post.Category}}</span>
+    <h1 style="font-size: 22px; font-weight: 500; margin: 0 0 8px;">{{.Post.Title}}</h1>
+    <p style="font-size: 15px; color: gray; margin: 0 0 16px;">{{.Post.Content}}</p>
+    <p style="font-size: 12px; color: #aaa;">Posted on {{.Post.CreatedAt}}</p>
+  </div>
+
+  <div style="background: #fff; border: 0.5px solid #e5e5e5; border-radius: 12px; padding: 0 1.25rem;">
+    {{range .Comments}}
+    <div class="comment-item">
+      <div class="avatar">?</div>
+      <div style="flex: 1;">
+        <p style="font-size: 13px; font-weight: 500; margin: 0 0 4px;">@{{.UserID}}</p>
+        <p style="font-size: 14px; color: gray; margin: 0 0 6px;">{{.Content}}</p>
+        <p style="font-size: 11px; color: #aaa; margin: 0;">{{.CreatedAt}}</p>
+      </div>
     </div>
-    <div>
-        {{ range .Comments }}
-            <p>{{.Content}}</p>
-            <p>Commented on {{.CreatedAt}}</p>
-            <hr>
-        
-        {{.end}}
-    </div>
+    {{end}}
+  </div>
+
 </div>
-
-{{.end}}
+{{end}}

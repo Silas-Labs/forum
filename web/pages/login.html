@@ -5,6 +5,11 @@
 {{ end }}
 
 {{ define "contents" }}
+
+    {{if .Error}}
+        <p style="color: red;">{{.Error}}</p>
+    {{end}}
+
     <div class="gen-layout">
       <div class="main-login">
         <div class="login-head">
