@@ -1,9 +1,10 @@
 package services
 
 import (
-	"errors"
 	"database/sql"
+	"errors"
 	"fmt"
+
 	"forum/internals/models"
 )
 
@@ -53,4 +54,4 @@ func EditComment(db *sql.DB, comment models.Comment) {
 	fmt.Println(result.LastInsertId())
 }
 
-//Comment End
+// Comment End
