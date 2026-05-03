@@ -22,6 +22,12 @@ func CreatePostHandler(db *sql.DB) http.HandlerFunc {
 
 		// 2. If the user is SUBMITTING the form
 		if r.Method == http.MethodPost {
+			cookie, err := r.Cookie("user_session")
+			if err != nil || cookie.Value == "" {
+				http.Redirect(w, r, "/login", http.StatusSeeOther)
+				return
+			}
+
 			newPost := models.Post{
 				PostID:    utils.GenerateUUID(),
 				UserID:    utils.GenerateUUID(),
@@ -35,7 +41,7 @@ func CreatePostHandler(db *sql.DB) http.HandlerFunc {
 			// err := services.AddPost(db, newPost)
 			
 			//Attempt writeDB function to write to table posts. Err will be nil if successful
-			err := services.AddPost(db, newPost)
+			err = services.AddPost(db, newPost)
 			if err != nil {
 			
 				http.Error(w, "Could not save post: "+err.Error(), http.StatusInternalServerError)

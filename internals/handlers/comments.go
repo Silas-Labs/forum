@@ -15,6 +15,13 @@ func CommentHandler(db *sql.DB) http.HandlerFunc {
 
 	return func(w http.ResponseWriter, r *http.Request) {
 		if r.Method == http.MethodPost {
+			// must not be able to comment if not logged in, so check for session cookie
+			_, err := r.Cookie("user_session")
+			if err != nil {
+				fmt.Fprintln(w, "You must be logged in to comment: ", http.StatusUnauthorized)
+				return
+			}
+
 			commentText := r.FormValue("comment")
 			postID := r.FormValue("post-id")
 			if postID == "" {
@@ -35,7 +42,7 @@ func CommentHandler(db *sql.DB) http.HandlerFunc {
 					UserID:    post.UserID,
 					PostID:    post.PostID,
 					Content:   commentText,
-					CreatedAt: time.Now(),
+					CreatedAt: time.Now().Format("2006-01-02 15:04:05"),
 				}
 				err := services.AddComment(db, comment)
 				if err != nil {
