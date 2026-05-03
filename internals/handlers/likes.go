@@ -27,6 +27,21 @@ func LikeHandler(db *sql.DB) http.HandlerFunc {
 					return
 				}
 			}
+
+			// also eliminates double likes
+			hasLiked, err := services.HasUserLiked(db, userID, postID)
+			if err != nil {
+				http.Error(w, "Failed to check like status", http.StatusInternalServerError)
+				return
+			}
+			if hasLiked {
+				err := services.RemoveLike(db, userID, postID)
+				if err != nil {
+					http.Error(w, "Failed to remove like", http.StatusInternalServerError)
+					return
+				}
+			}
+
 			like := models.Like {
 				LikeID: utils.GenerateUUID(),
 				PostID: postID,
@@ -59,6 +74,20 @@ func DislikeHandler(db *sql.DB) http.HandlerFunc {
 				err := services.RemoveLike(db, userID, postID)
 				if err != nil {
 					http.Error(w, "Failed to remove like", http.StatusInternalServerError)
+					return
+				}
+			}
+
+			// no double dislikes
+			hasDisliked, err := services.HasUserDisliked(db, userID, postID)
+			if err != nil {
+				http.Error(w, "Failed to check dislike status", http.StatusInternalServerError)
+				return
+			}
+			if hasDisliked {
+				err := services.RemoveDislike(db, userID, postID)
+				if err != nil {
+					http.Error(w, "Failed to remove dislike", http.StatusInternalServerError)
 					return
 				}
 			}
