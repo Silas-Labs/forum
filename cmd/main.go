@@ -13,7 +13,7 @@ func main() {
 	fmt.Println("Starting server...")
 
 	fmt.Println("Initializing DB...")
-	db, err := DB.InitDB("./internals/db/data/forum.db")
+	db, err := DB.InitDB("./internals/db/forum.db")
 	if err != nil {
 		fmt.Println("Error initializing database:", err)
 		return
