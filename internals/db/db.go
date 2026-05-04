@@ -12,7 +12,7 @@ func InitDB(dbPath string) (*sql.DB, error) {
 		return nil, err
 	}
 
-	//Initialize tables
+	// Initialize tables
 	err = InitTables(db)
 	if err != nil {
 		return db, err
@@ -22,7 +22,7 @@ func InitDB(dbPath string) (*sql.DB, error) {
 }
 
 func InitTables(db *sql.DB) error {
-	//Sql Scripts to create tables
+	// Sql Scripts to create tables
 	createUsers := `CREATE TABLE IF NOT EXISTS users(
 		userId TEXT PRIMARY KEY NOT NULL, email TEXT NOT NULL UNIQUE, 
 		username TEXT NOT NULL, password TEXT NOT NULL, profile TEXT
@@ -35,6 +35,7 @@ func InitTables(db *sql.DB) error {
 		content TEXT NOT NULL,
 		createdAt TEXT NOT NULL,
 		FOREIGN KEY (userId) REFERENCES users(userId) ON DELETE CASCADE
+		FOREIGN KEY (postId) REFERENCES posts(postId) ON DELETE CASCADE
 	)`
 
 	createPosts := `CREATE TABLE IF NOT EXISTS posts(
@@ -45,8 +46,7 @@ func InitTables(db *sql.DB) error {
 		category TEXT NOT NULL,
 		createdAt TEXT NOT NULL,
 		image TEXT,
-		FOREIGN KEY (userId) REFERENCES users(userId) ON DELETE CASCADE,
-    	FOREIGN KEY (postId) REFERENCES posts(postId) ON DELETE CASCADE
+		FOREIGN KEY (userId) REFERENCES users(userId) ON DELETE CASCADE 	
 	)`
 
 	createLikes := `CREATE TABLE IF NOT EXISTS likes (
@@ -66,7 +66,7 @@ func InitTables(db *sql.DB) error {
 		FOREIGN KEY (userId) REFERENCES users(userId) ON DELETE CASCADE,
 		FOREIGN KEY (postId) REFERENCES posts(postId) ON DELETE CASCADE
 )`
-	//Prepare statements for execution
+	// Prepare statements for execution
 	users, err := db.Prepare(createUsers)
 	if err != nil {
 		return err
@@ -90,14 +90,14 @@ func InitTables(db *sql.DB) error {
 		return nil
 	}
 
-	//Close the statements after completion
+	// Close the statements after completion
 	defer users.Close()
 	defer comments.Close()
 	defer posts.Close()
 	defer likes.Close()
 	defer dislikes.Close()
 
-	//Execute queries
+	// Execute queries
 	_, err = users.Exec()
 	if err != nil {
 		return err
@@ -121,8 +121,7 @@ func InitTables(db *sql.DB) error {
 	_, err = dislikes.Exec()
 	if err != nil {
 		return nil
-	}	
+	}
 
 	return nil
 }
-
