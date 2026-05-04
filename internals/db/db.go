@@ -11,7 +11,6 @@ func InitDB(dbPath string) (*sql.DB, error) {
 	if err != nil {
 		return nil, err
 	}
-
 	// Initialize tables
 	err = InitTables(db)
 	if err != nil {
@@ -28,13 +27,13 @@ func InitTables(db *sql.DB) error {
 		username TEXT NOT NULL, password TEXT NOT NULL, profile TEXT
 	)`
 
-	createSession := `CREATE TABLE IF NOT EXISTS sessions (
+	createSession := `CREATE TABLE IF NOT EXISTS sessions(
     sessionId TEXT PRIMARY KEY,
     userId TEXT NOT NULL UNIQUE,
     createdAt TEXT NOT NULL,
     expiresAt TEXT NOT NULL,
     FOREIGN KEY (userId) REFERENCES users(userId) ON DELETE CASCADE
-);`
+)`
 
 	createComments := `CREATE TABLE IF NOT EXISTS comments(
 		commentId TEXT PRIMARY KEY NOT NULL,
@@ -140,6 +139,12 @@ func InitTables(db *sql.DB) error {
 	if err != nil {
 		return nil
 	}
+
+	// clear sessions
+	//_, err = db.Exec("DELETE FROM sqlite_sequence WHERE table='sessions'")
+	//if err != nil {
+	//	fmt.Println(err)
+	//}
 
 	return nil
 }

@@ -71,10 +71,8 @@ func LoginHandler(db *sql.DB) http.HandlerFunc {
 			}{}
 			cookie_id, _ := uuid.NewV4()
 
-			_, err = db.Exec(`
-    INSERT INTO sessions (sessionId, userId, createdAt, expiresAt)
-    VALUES (?, ?, ?, ?)
-`, cookie_id.String(), user.UserID, time.Now(), time.Now().Add(6*time.Hour))
+			_, err = db.Exec(`INSERT INTO sessions (sessionId, userId, createdAt, expiresAt)
+   						 VALUES (?, ?, ?, ?)`, cookie_id.String(), user.UserID, time.Now(), time.Now().Add(6*time.Hour))
 			if err != nil {
 				fmt.Println("Error creating session:", err)
 				return
@@ -95,10 +93,10 @@ func LoginHandler(db *sql.DB) http.HandlerFunc {
 			fmt.Println("cookie set redirecting to home")
 			http.Redirect(w, r, "/", http.StatusSeeOther)
 			return
-		}else if r.Method=="GET" {
-			renderTemplate(w, "login", models.ResponseData{IsLoggedIn: false}) 
-		}else {
-			RenderError(w,http.StatusBadRequest,"Bad request")
+		} else if r.Method == "GET" {
+			renderTemplate(w, "login", models.ResponseData{IsLoggedIn: false})
+		} else {
+			RenderError(w, http.StatusBadRequest, "Bad request")
 		}
 	}
 }
@@ -145,11 +143,11 @@ func RegisterHandler(database *sql.DB) http.HandlerFunc {
 				ProfilePicture: "",
 			}
 
-			err:=services.AddUser(database, newuser)
-if err != nil {
-    RenderError(w, http.StatusInternalServerError, "Failed to create your account. Please try again.")
-    return
-}
+			err := services.AddUser(database, newuser)
+			if err != nil {
+				RenderError(w, http.StatusInternalServerError, "Failed to create your account. Please try again.")
+				return
+			}
 			// Registration successful (temp credentials)
 			http.Redirect(w, r, "/login", http.StatusSeeOther)
 			return
@@ -157,7 +155,7 @@ if err != nil {
 			renderTemplate(w, "register", models.ResponseData{IsLoggedIn: false})
 			return
 		} else {
-			RenderError(w, http.StatusBadRequest, "Invalid Request Method")			
+			RenderError(w, http.StatusBadRequest, "Invalid Request Method")
 			return
 		}
 	}
@@ -218,10 +216,10 @@ func HomeHandler(db *sql.DB) http.HandlerFunc {
 		isLoggedIn := err == nil
 
 		initialPosts, err := services.ViewPost(db) // pass db, not nil
-if err != nil {
-    RenderError(w, http.StatusInternalServerError, "Database connection failed.")
-    return
-}
+		if err != nil {
+			RenderError(w, http.StatusInternalServerError, "Database connection failed.")
+			return
+		}
 		if isLoggedIn {
 			// get cookie
 			cookie, _ := r.Cookie("user_session")
@@ -253,21 +251,20 @@ if err != nil {
 	}
 }
 
-
 func RenderError(w http.ResponseWriter, status int, message string) {
-    // If no message is provided, use the official HTTP text
-    if message == "" {
-        message = http.StatusText(status)
-    }
+	// If no message is provided, use the official HTTP text
+	if message == "" {
+		message = http.StatusText(status)
+	}
 
-    data := models.ResponseData{
-        IsLoggedIn: false,
-        StatusCode: status,
-        Error:      message,
-    }
+	data := models.ResponseData{
+		IsLoggedIn: false,
+		StatusCode: status,
+		Error:      message,
+	}
 
-    // Set the actual HTTP header status
-    w.WriteHeader(status)
-    // Render the new error page
-    renderTemplate(w, "error", data)
+	// Set the actual HTTP header status
+	w.WriteHeader(status)
+	// Render the new error page
+	renderTemplate(w, "error", data)
 }
