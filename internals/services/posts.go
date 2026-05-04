@@ -106,9 +106,9 @@ func ViewPost(db *sql.DB) ([]models.Post, error) {
 	}
 
 	for i, p := range Allposts {
-    db.QueryRow(`SELECT COUNT(*) FROM likes WHERE postId = ?`, p.PostID).Scan(&Allposts[i].Likes)
-    db.QueryRow(`SELECT COUNT(*) FROM dislikes WHERE postId = ?`, p.PostID).Scan(&Allposts[i].Dislikes)
-}
+		db.QueryRow(`SELECT COUNT(*) FROM likes WHERE postId = ?`, p.PostID).Scan(&Allposts[i].Likes)
+		db.QueryRow(`SELECT COUNT(*) FROM dislikes WHERE postId = ?`, p.PostID).Scan(&Allposts[i].Dislikes)
+	}
 	return Allposts, nil
 }
 
@@ -161,6 +161,36 @@ func GetPostById(db *sql.DB, postID string) (models.Post, error) {
 	}
 
 	return p, nil
+}
+
+func SearchPosts(db *sql.DB, query string) ([]models.Post, error) {
+	q := "%" + query + "%"
+
+	rows, err := db.Query(`
+        SELECT p.postId, p.userId, u.username, p.title, p.content, p.createdAt
+    FROM posts p
+    JOIN users u ON p.userId = u.userId
+    WHERE p.title LIKE ?
+       OR p.content LIKE ?
+       OR u.username LIKE ?
+    ORDER BY p.createdAt DESC
+    `, q, q, q)
+	if err != nil {
+		return nil, err
+	}
+	defer rows.Close()
+
+	var posts []models.Post
+	for rows.Next() {
+		var p models.Post
+		err := rows.Scan(&p.PostID, &p.UserID, &p.Username, &p.Title, &p.Content, &p.CreatedAt)
+		if err != nil {
+			return nil, err
+		}
+		posts = append(posts, p)
+	}
+
+	return posts, nil
 }
 
 // Post End
