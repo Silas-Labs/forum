@@ -41,27 +41,6 @@ func LoginHandler(db *sql.DB) http.HandlerFunc {
 			currentUser.UserID = user.UserID
 			currentUser.Username = user.Username
 
-			// check if session already exists
-			var existingSession string
-
-			err = db.QueryRow(
-				"SELECT sessionId FROM sessions WHERE userId = ?",
-				user.UserID,
-			).Scan(&existingSession)
-
-			if err == nil {
-				// session exists
-				renderTemplate(w, "login", map[string]any{
-					"Error": "Another session is already active. Please log out first.",
-				})
-				return
-			}
-
-			if err != nil && err != sql.ErrNoRows {
-				// real database error
-				http.Error(w, "Internal server error", http.StatusInternalServerError)
-				return
-			}
 
 			cookie := struct {
 				Cookie_id string
@@ -69,12 +48,6 @@ func LoginHandler(db *sql.DB) http.HandlerFunc {
 			}{}
 			cookie_id, _ := uuid.NewV4()
 
-			_, err = db.Exec(`INSERT INTO sessions (sessionId, userId, createdAt, expiresAt)
-   						 VALUES (?, ?, ?, ?)`, cookie_id.String(), user.UserID, time.Now(), time.Now().Add(6*time.Hour))
-			if err != nil {
-				http.Error(w, "Failed to create session", http.StatusInternalServerError)
-				return
-			}
 
 			cookie.Cookie_id = cookie_id.String()
 			cookie.User = currentUser
@@ -166,7 +139,6 @@ func Logout(db *sql.DB) http.HandlerFunc {
 			User      models.User
 		}{}
 		json.Unmarshal([]byte(cookieString), &cookies)
-		_, err = db.Exec("DELETE FROM sessions WHERE userId = ?", cookies.User.UserID)
 
 		http.SetCookie(w, &http.Cookie{
 			Name:    "user_session",

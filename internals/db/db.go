@@ -27,14 +27,6 @@ func InitTables(db *sql.DB) error {
 		username TEXT NOT NULL, password TEXT NOT NULL, profile TEXT
 	)`
 
-	createSession := `CREATE TABLE IF NOT EXISTS sessions(
-    sessionId TEXT PRIMARY KEY,
-    userId TEXT NOT NULL UNIQUE,
-    createdAt TEXT NOT NULL,
-    expiresAt TEXT NOT NULL,
-    FOREIGN KEY (userId) REFERENCES users(userId) ON DELETE CASCADE
-)`
-
 	createComments := `CREATE TABLE IF NOT EXISTS comments(
 		commentId TEXT PRIMARY KEY NOT NULL,
 		userId TEXT NOT NULL,
@@ -96,10 +88,7 @@ func InitTables(db *sql.DB) error {
 	if err != nil {
 		return err
 	}
-	session, err := db.Prepare(createSession)
-	if err != nil {
-		return err
-	}
+	
 	comments, err := db.Prepare(createComments)
 	if err != nil {
 		return err
@@ -131,7 +120,6 @@ func InitTables(db *sql.DB) error {
 
 	// Close the statements after completion
 	defer users.Close()
-	defer session.Close()
 	defer comments.Close()
 	defer posts.Close()
 	defer likes.Close()
@@ -141,11 +129,6 @@ func InitTables(db *sql.DB) error {
 
 	// Execute queries
 	_, err = users.Exec()
-	if err != nil {
-		return err
-	}
-
-	_, err = session.Exec()
 	if err != nil {
 		return err
 	}
