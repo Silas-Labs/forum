@@ -16,6 +16,9 @@
         <div>
             <form action="/search" method="GET">
                 <input type="search" name="q" class="search-input" placeholder="Search...">
+                <button type="submit" class="search-btn">
+        <span class="material-symbols-outlined">search</span>
+    </button>
             </form>
         </div>
         {{if .IsLoggedIn}}
