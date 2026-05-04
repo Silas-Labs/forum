@@ -85,9 +85,9 @@
         {{range .Posts}}
         <div class="post-main-cont">
             <div class="user-post-profile">
-                <span style="border: 0.3rem solid var(--primary-color); border-radius: 50%; height: 4rem; width: 4rem; display: flex; align-items: center; justify-content: center;">
+                <!-- <span style="border: 0.3rem solid var(--primary-color); border-radius: 50%; height: 4rem; width: 4rem; display: flex; align-items: center; justify-content: center;">
                     <img class="user-post-image" src="/static/icons/maodongo.jpeg" alt="user image">
-                </span>
+                </span> -->
                 <div>
                     <h3>{{.Username}}</h3>
                     <p>Posted on {{ .CreatedAt }}</p>
@@ -97,12 +97,12 @@
                 <p class="post-title">{{ .Title }}</p>
                 <p class="post-text">{{ .Content }}</p>
             </div>
-            <div class="post-image-div">
+            <!--      <div class="post-image-div">
                 <img class="post-image" src="/static/icons/ai-brain.jpg" alt="post image">
-            </div>
+            </div>  -->
             <div class="interactions">
             <div>
-                <form action="/vote/like" method="POST">
+                <form action="/vote/like" method="POST" style="margin: 10px;">
     <input type="hidden" name="user_id" value="{{ .UserID }}">
     <input type="hidden" name="post_id" value="{{ .PostID }}">
     <button type="submit">👍 {{ .Likes }}</button>
@@ -110,15 +110,15 @@
 </div>
 
 <div>
-<form action="/vote/dislike" method="POST">
+<form action="/vote/dislike" method="POST" style="margin: 10px;">
     <input type="hidden" name="user_id" value="{{ .UserID }}">
     <input type="hidden" name="post_id" value="{{ .PostID }}">
     <button type="submit">👎 {{ .Dislikes }}</button>
 </form>
 </div>
-                 <div class="interactions-elem">
-                    <img class="like" src="/static/icons/thumb_down_16dp_999999_FILL0_wght400_GRAD0_opsz20.svg" alt="thumbs down" style="border-width: 0.1rem; border-color: var(--primary-color); border-style: solid; border-radius: 50%; padding: 0.2rem;">
-                    <a href="/post/{{.PostID}}/comments">Dislike</a>
+                  <div class="interactions-elem">
+                   <!-- <img class="like" src="/static/icons/thumb_down_16dp_999999_FILL0_wght400_GRAD0_opsz20.svg" alt="thumbs down" style="border-width: 0.1rem; border-color: var(--primary-color); border-style: solid; border-radius: 50%; padding: 0.2rem;">
+                  --><!--  <a href="/post/{{.PostID}}/comments">Dislike</a>  -->
                     {{/* <p class="number">463</p> */}}
                 </div>
             </div>
