@@ -101,3 +101,53 @@ func ViewByLikes(db *sql.DB) ([]models.Post, error) {
 	}
 	return posts, nil
 }
+
+func GetMyLikes(db *sql.DB, userId string) ([]models.Post, error) {
+	query, err := db.Prepare(`SELECT posts.* FROM posts JOIN likes.postId ON posts.postId WHERE likes.postId=?`)
+	if err != nil {
+		return nil, err
+	}
+	rows, err := query.Query(userId)
+	if err != nil {
+		return nil, err
+	}
+	defer rows.Close()
+
+	var Posts []models.Post
+
+	for rows.Next() {
+		var p models.Post
+		rows.Scan(&p.PostID, &p.UserID, &p.Title, &p.Content, &p.CreatedAt, &p.Image)
+		Posts = append(Posts, p)
+	}
+
+	return Posts, nil
+}
+
+func GetMyPosts(db *sql.DB, userId string) ([]models.Post, error) {
+	query, err := db.Prepare(`SELECT posts.*,users.username FROM posts 
+	 JOIN users on posts.userId=users.userId WHERE posts.userId=?`)
+	if err != nil {
+		fmt.Println("Error on My post: ", err)
+		return nil, err
+	}
+	rows, err := query.Query(userId)
+	if err != nil {
+		return nil, err
+	}
+	defer rows.Close()
+	var Posts []models.Post
+
+	for rows.Next() {
+		var p models.Post
+		err := rows.Scan(&p.PostID, &p.UserID, &p.Title, &p.Content, &p.Category, &p.CreatedAt, &p.Image, &p.Username)
+		if err != nil {
+			println(err.Error())
+			return nil, err
+		}
+		Posts = append(Posts, p)
+	}
+	fmt.Println(Posts)
+
+	return Posts, nil
+}
