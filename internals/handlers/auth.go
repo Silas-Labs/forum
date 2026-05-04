@@ -38,7 +38,6 @@ func LoginHandler(db *sql.DB) http.HandlerFunc {
 			// Login successfull, populate user struct, cookie and redirect to home page
 			var currentUser models.User
 			currentUser.Email = user.Email
-			currentUser.Password = user.Password
 			currentUser.ProfilePicture = user.ProfilePicture
 			currentUser.UserID = user.UserID
 			currentUser.Username = user.Username
@@ -53,8 +52,9 @@ func LoginHandler(db *sql.DB) http.HandlerFunc {
 
 			if err == nil {
 				// session exists
-				w.WriteHeader(http.StatusConflict)
-				w.Write([]byte("Another session is already active. Please log out first."))
+				renderTemplate(w, "login", map[string]any{
+					"Error": "Another session is already active. Please log out first.",
+				})
 				return
 			}
 
@@ -110,26 +110,21 @@ func RegisterHandler(database *sql.DB) http.HandlerFunc {
 			confirmPassword := r.FormValue("confirm_password")
 
 			// Validate input format
-
 			if err := utils.ValidateEmail(email); err != nil {
-				RenderError(w, http.StatusBadRequest, err.Error())
-				return
-			}
-			if err := utils.ValidateEmail(email); err != nil {
-				renderTemplate(w, "register", map[string]interface{}{"Error": err.Error()})
+				renderTemplate(w, "register", map[string]any{"Error": err.Error()})
 				return
 			}
 			if err := utils.ValidateUsername(username); err != nil {
-				renderTemplate(w, "register", map[string]interface{}{"Error": err.Error()})
+				renderTemplate(w, "register", map[string]any{"Error": err.Error()})
 				return
 			}
 			if err := utils.ValidatePassword(password); err != nil {
-				renderTemplate(w, "register", map[string]interface{}{"Error": err.Error()})
+				renderTemplate(w, "register", map[string]any{"Error": err.Error()})
 				return
 			}
 
 			if password != confirmPassword {
-				renderTemplate(w, "register", map[string]interface{}{"Error": "Passwords do not match"})
+				renderTemplate(w, "register", map[string]any{"Error": "Passwords do not match"})
 				return
 			}
 
