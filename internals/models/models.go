@@ -40,6 +40,9 @@ type Comment struct {
 	PostID    string
 	Content   string
 	CreatedAt string
+	Username  string
+	Likes     int
+	Dislikes  int
 }
 
 type Like struct {
@@ -54,6 +57,20 @@ type Dislike struct {
 	Counts    int
 	UserID   string
 	PostID   string
+}
+
+type CommentLike struct {
+	LikeID    string
+	Counts    int
+	UserID    string
+	CommentID string
+}
+
+type CommentDislike struct {
+	DislikeID string
+	Counts    int
+	UserID    string
+	CommentID string
 }
 var Data = ResponseData{
 	IsLoggedIn: false,

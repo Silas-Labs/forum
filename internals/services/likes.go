@@ -3,6 +3,7 @@ package services
 import (
 	"database/sql"
 	"fmt"
+	"strings"
 
 	"forum/internals/models"
 )
@@ -61,13 +62,14 @@ func ViewByLikes(db *sql.DB) ([]models.Post, error) {
 		p.category,
 		p.createdAt,
 		p.image,
-    COUNT(l.likeId) AS like_count
+		u.username,
+	COUNT(l.likeId) AS like_count
 	FROM posts p
-	LEFT JOIN likes l 
-    ON p.postId = l.postId
+	LEFT JOIN likes l ON p.postId = l.postId
+	JOIN users u ON p.userId = u.userId
 	GROUP BY 
 		p.postId, p.userId, p.title, p.content, 
-		p.category, p.createdAt, p.image
+		p.category, p.createdAt, p.image, u.username
 	ORDER BY like_count DESC;`)
 	if err != nil {
 		fmt.Println("Error viewing by likes: ", err)
@@ -92,11 +94,16 @@ func ViewByLikes(db *sql.DB) ([]models.Post, error) {
 			&p.Category,
 			&p.CreatedAt,
 			&p.Image,
+			&p.Username,
 			&likeCount)
 		if err != nil {
 			return nil, err
 		}
 		p.Likes = likeCount
+		// capitalize username first letter for display consistency
+		if p.Username != "" {
+			p.Username = strings.ToUpper(string(p.Username[0])) + p.Username[1:]
+		}
 		// populate dislikes as well
 		db.QueryRow(`SELECT COUNT(*) FROM dislikes WHERE postId = ?`, p.PostID).Scan(&p.Dislikes)
 		posts = append(posts, p)

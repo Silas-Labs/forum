@@ -144,7 +144,7 @@ func GetPostById(db *sql.DB, postID string) (models.Post, error) {
 	var p models.Post
 
 	// scan post row first
-	err = row.Scan(&p.PostID, &p.UserID, &p.Title, &p.Content, &p.Category, &p.CreatedAt)
+	err = row.Scan(&p.PostID, &p.UserID, &p.Title, &p.Content, &p.Category, &p.CreatedAt, &p.Image)
 	if err != nil {
 		return models.Post{}, err
 	}

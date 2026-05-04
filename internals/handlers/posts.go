@@ -5,10 +5,13 @@ import (
 	"encoding/base64"
 	"encoding/json"
 	"html/template"
+	"io"
 	"net/http"
+	"os"
+	"path/filepath"
 	"strings"
-	_ "strings"
 	"time"
+	"unicode"
 
 	"forum/internals/models"
 	"forum/internals/services"
@@ -50,6 +53,9 @@ func CreatePostHandler(db *sql.DB) http.HandlerFunc {
 			}{}
 			json.Unmarshal([]byte(cookieString), &cookies)
 
+			// Parse multipart form (supports optional file upload)
+			_ = r.ParseMultipartForm(10 << 20) // 10 MB
+
 			newPost := models.Post{
 				PostID:    utils.GenerateUUID(),
 				UserID:    cookies.User.UserID,
@@ -57,7 +63,30 @@ func CreatePostHandler(db *sql.DB) http.HandlerFunc {
 				Content:   r.FormValue("content"),
 				Category:  r.FormValue("category"),
 				CreatedAt: time.Now().Format("2006-01-02 15:04:05"), // Format time as string
-				Image:     r.FormValue("image"),
+				Image:     "",
+			}
+
+			// Handle optional file upload named "image"
+			file, header, err := r.FormFile("image")
+			if err == nil {
+				defer file.Close()
+				// ensure uploads dir exists
+				uploadDir := "web/static/uploads"
+				_ = os.MkdirAll(uploadDir, 0755)
+
+				ext := filepath.Ext(header.Filename)
+				if ext == "" {
+					ext = ".img"
+				}
+				filename := newPost.PostID + ext
+				dstPath := filepath.Join(uploadDir, filename)
+				dst, err := os.Create(dstPath)
+				if err == nil {
+					defer dst.Close()
+					_, _ = io.Copy(dst, file)
+					// store public path for template usage
+					newPost.Image = "/static/uploads/" + filename
+				}
 			}
 
 			// Attempt writeDB function to write to table posts. Err will be nil if successful
@@ -168,5 +197,66 @@ func SortByComments(db *sql.DB) http.HandlerFunc {
 
 		// Execute template and pass in data
 		renderTemplate(w, "home", data)
+	}
+}
+
+// ViewPostHandler shows a single post and its comments
+func ViewPostHandler(db *sql.DB) http.HandlerFunc {
+	return func(w http.ResponseWriter, r *http.Request) {
+		if r.Method != http.MethodGet {
+			RenderError(w, http.StatusMethodNotAllowed, "Method Not Allowed")
+			return
+		}
+
+		postID := r.URL.Query().Get("id")
+		if postID == "" {
+			RenderError(w, http.StatusBadRequest, "post id is required")
+			return
+		}
+
+		// get post
+		post, err := services.GetPostById(db, postID)
+		if err != nil {
+			RenderError(w, http.StatusInternalServerError, err.Error())
+			return
+		}
+
+		// get comments for post
+		comments, err := services.GetCommentsByPost(db, postID)
+		if err != nil {
+			RenderError(w, http.StatusInternalServerError, err.Error())
+			return
+		}
+
+		// prepare response data
+		data := models.ResponseData{
+			IsLoggedIn: false,
+			Posts:      []models.Post{post},
+			Comments:   comments,
+		}
+
+		// If user logged in, fill IsLoggedIn and User/Initials (reuse logic from HomeHandler)
+		cookie, _ := r.Cookie("user_session")
+		if cookie != nil && cookie.Value != "" {
+			decoded, _ := base64.StdEncoding.DecodeString(cookie.Value)
+			cookies := struct {
+				Cookie_id string
+				User      models.User
+			}{}
+			json.Unmarshal([]byte(decoded), &cookies)
+			data.IsLoggedIn = true
+			data.User = cookies.User
+			// initials
+			initials := ""
+			for _, v := range data.User.Username {
+				if unicode.IsLetter(v) {
+					initials += strings.ToUpper(string(v))
+					break
+				}
+			}
+			data.Initials = initials
+		}
+
+		renderTemplate(w, "post_view", data)
 	}
 }
