@@ -185,6 +185,39 @@
     font-size: 1.5rem;
     font-weight: bold;
     padding: 0.5rem 0rem;
+    color: #00bcd4;
+}
+
+/* Post view specific adjustments */
+.post-view-container .post-image-div {
+    width: 60%;
+    max-width: 700px;
+    height: auto;
+    margin: 12px 0;
+}
+
+.post-view-container .post-image {
+    width: 100%;
+    height: auto;
+    object-fit: cover;
+    border-radius: 8px;
+    box-shadow: 0 4px 12px rgba(0,0,0,0.08);
+}
+
+/* Comment form layout inside post view */
+.post-view-container .comments-section .comment-form {
+    display: flex;
+    gap: 12px;
+    align-items: flex-start;
+}
+
+.post-view-container .comments-section .comment-form textarea {
+    width: 70%;
+    min-height: 80px;
+}
+
+.post-view-container .comments-section .comment-form button {
+    align-self: flex-start;
 }
 
 .interactions-elem {

@@ -1,55 +1,62 @@
 {{ define "head" }}
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <link rel="stylesheet" href="../static/css/post.css">
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<link rel="stylesheet" href="../static/css/post.css" />
 
-{{ end }}
-
-{{ define "contents" }}
+{{ end }} {{ define "contents" }}
 <div class="create-post-container">
-    <h1>Create a New Post</h1>
-    
-    <form action="/post/create" method="POST" class="post-form">
-        
-        <div class="form-group">
-            <label for="title">Title</label>
-            <input 
-                type="text" 
-                id="title" 
-                name="title" 
-                placeholder="Give your post a title" 
-                required 
-                maxlength="100"
-            >
-        </div>
+  <h1>Create a New Post</h1>
 
-        <div class="form-group">
-            <label for="category">Category</label>
-            <select name="category" id="category" required>
-                <option value="" disabled selected>Select a category</option>
-                <option value="Health">Health</option>
-                <option value="Technology">Technology</option>
-                <option value="Business">Business</option>
-                <option value="Agriculture">Agriculture</option>
-                <option value="Other">Other</option>
-            </select>
-        </div>
+  <form
+    action="/post/create"
+    method="POST"
+    class="post-form"
+    enctype="multipart/form-data"
+  >
+    <div class="form-group">
+      <label for="title">Title</label>
+      <input
+        type="text"
+        id="title"
+        name="title"
+        placeholder="Give your post a title"
+        required
+        maxlength="100"
+      />
+    </div>
 
-        <div class="form-group">
-            <label for="content">Content</label>
-            <textarea 
-                id="content" 
-                name="content" 
-                rows="10" 
-                placeholder="What's on your mind?" 
-                required
-            ></textarea>
-        </div>
+    <div class="form-group">
+      <label for="category">Category</label>
+      <select name="category" id="category" required>
+        <option value="" disabled selected>Select a category</option>
+        <option value="Health">Health</option>
+        <option value="Technology">Technology</option>
+        <option value="Business">Business</option>
+        <option value="Agriculture">Agriculture</option>
+        <option value="Other">Other</option>
+      </select>
+    </div>
 
-        <div class="form-actions">
-            <button type="submit" class="btn-submit">Publish Post</button>
-            <a href="/" class="btn-cancel">Cancel</a>
-        </div>
-    </form>
+    <div class="form-group">
+      <label for="content">Content</label>
+      <textarea
+        id="content"
+        name="content"
+        rows="10"
+        placeholder="What's on your mind?"
+        required
+      ></textarea>
+    </div>
+
+    <div class="form-group">
+      <label for="image">Optional Image</label>
+      <input type="file" id="image" name="image" accept="image/*" />
+    </div>
+
+    <div class="form-actions">
+      <button type="submit" class="btn-submit">Publish Post</button>
+      <a href="/" class="btn-cancel">Cancel</a>
+    </div>
+  </form>
 </div>
 {{ end }}

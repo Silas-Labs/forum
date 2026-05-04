@@ -1,0 +1,93 @@
+{{ define "head" }}
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<link rel="stylesheet" href="/static/css/index.css" />
+<link rel="stylesheet" href="/static/css/post.css" />
+{{ end }} {{ define "contents" }}
+<section class="post-view-container">
+  {{ if .Posts }} {{ $p := index .Posts 0 }}
+  <div class="post-card">
+    <h2>{{ $p.Title }}</h2>
+    <p>By {{ $p.Username }} • {{ $p.CreatedAt }}</p>
+    <p>{{ $p.Content }}</p>
+    {{ if $p.Image }}
+    <div class="post-image-div">
+      <img class="post-image" src="{{ $p.Image }}" alt="post image" />
+    </div>
+    {{ end }}
+    <p>👍 {{ $p.Likes }} 👎 {{ $p.Dislikes }}</p>
+  </div>
+  <div class="comments-section">
+    <h3>Comments</h3>
+    {{ if .Comments }}
+    <ul class="comments-list">
+      {{ range .Comments }}
+      <li class="comment-item">
+        <p class="comment-meta">
+          <strong>{{ .Username }}</strong> • {{ .CreatedAt }}
+        </p>
+        <p class="comment-body">{{ .Content }}</p>
+        <div class="comment-actions">
+          <span class="comment-counts"
+            >Likes: {{ .Likes }} • Dislikes: {{ .Dislikes }}</span
+          >
+          {{ if $.IsLoggedIn }}
+          <form
+            action="/comment/vote/like"
+            method="POST"
+            style="display: inline-block; margin-left: 12px"
+          >
+            <input type="hidden" name="comment_id" value="{{ .CommentID }}" />
+            <input
+              type="hidden"
+              name="post_id"
+              value="{{ (index $.Posts 0).PostID }}"
+            />
+            <input type="hidden" name="user_id" value="{{ $.User.UserID }}" />
+            <button type="submit">👍</button>
+          </form>
+          <form
+            action="/comment/vote/dislike"
+            method="POST"
+            style="display: inline-block; margin-left: 8px"
+          >
+            <input type="hidden" name="comment_id" value="{{ .CommentID }}" />
+            <input
+              type="hidden"
+              name="post_id"
+              value="{{ (index $.Posts 0).PostID }}"
+            />
+            <input type="hidden" name="user_id" value="{{ $.User.UserID }}" />
+            <button type="submit">👎</button>
+          </form>
+          {{ end }}
+        </div>
+      </li>
+      {{ end }}
+    </ul>
+    {{ else }}
+    <p>No comments yet. Be the first to comment.</p>
+    {{ end }} {{ if .IsLoggedIn }}
+    <form action="/post-comment" method="POST" class="comment-form">
+      <input
+        type="hidden"
+        name="post-id"
+        value="{{ (index .Posts 0).PostID }}"
+      />
+      <textarea
+        name="comment"
+        rows="3"
+        required
+        placeholder="Write a comment..."
+      ></textarea>
+      <button type="submit">Submit</button>
+    </form>
+    {{ else }}
+    <p><a href="/login">Log in</a> to post a comment.</p>
+    {{ end }}
+  </div>
+  {{ else }}
+  <p>Post not found</p>
+  {{ end }}
+</section>
+{{ end }}
