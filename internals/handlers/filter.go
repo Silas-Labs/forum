@@ -20,13 +20,13 @@ func SearchHandler(db *sql.DB) http.HandlerFunc {
 			return
 		}
 
-		cookie, err := services.GetCookieValue(r, "user_session")
+		user, err := services.GetAuthenticatedUser(db, r)
 		isLoggedIn := err == nil
 
 		data := models.ResponseData{
 			IsLoggedIn: isLoggedIn,
 			Posts:      posts,
-			User:       cookie.User,
+			User:       user,
 		}
 
 		if isLoggedIn {

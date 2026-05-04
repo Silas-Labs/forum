@@ -2,8 +2,6 @@ package handlers
 
 import (
 	"database/sql"
-	"encoding/base64"
-	"encoding/json"
 	"html/template"
 	"io"
 	"net/http"
@@ -40,28 +38,25 @@ func CreatePostHandler(db *sql.DB) http.HandlerFunc {
 
 		// 2. If the user is SUBMITTING the form
 		if r.Method == http.MethodPost {
-			cookie, err := r.Cookie("user_session")
-			if err != nil || cookie.Value == "" {
+			user, err := services.GetAuthenticatedUser(db, r)
+			if err != nil {
 				http.Redirect(w, r, "/login", http.StatusSeeOther)
 				return
 			}
 
-			cookieString, _ := base64.StdEncoding.DecodeString(cookie.Value)
-			cookies := struct {
-				Cookie_id string
-				User      models.User
-			}{}
-			json.Unmarshal([]byte(cookieString), &cookies)
-
 			// Parse multipart form (supports optional file upload)
 			_ = r.ParseMultipartForm(10 << 20) // 10 MB
 
+			// Collect all selected categories
+			categories := r.Form["category"]
+			categoryString := strings.Join(categories, ", ")
+
 			newPost := models.Post{
 				PostID:    utils.GenerateUUID(),
-				UserID:    cookies.User.UserID,
+				UserID:    user.UserID,
 				Title:     r.FormValue("title"),
 				Content:   r.FormValue("content"),
-				Category:  r.FormValue("category"),
+				Category:  categoryString,
 				CreatedAt: time.Now().Format("2006-01-02 15:04:05"), // Format time as string
 				Image:     "",
 			}
@@ -150,13 +145,13 @@ func FilterByCategory(db *sql.DB) http.HandlerFunc {
 			}
 		}
 
-		cookie, err := services.GetCookieValue(r, "user_session")
+		user, err := services.GetAuthenticatedUser(db, r)
 		isLoggedIn := err == nil
 		
 		data := models.ResponseData{
 			IsLoggedIn: isLoggedIn,
 			Posts:      filtered,
-			User:       cookie.User,
+			User:       user,
 		}
 
 		if isLoggedIn {
@@ -182,13 +177,13 @@ func SortByLikes(db *sql.DB) http.HandlerFunc {
 			return
 		}
 
-		cookie, err := services.GetCookieValue(r, "user_session")
+		user, err := services.GetAuthenticatedUser(db, r)
 		isLoggedIn := err == nil
 
 		data := models.ResponseData{
 			IsLoggedIn: isLoggedIn,
 			Posts:      posts,
-			User:       cookie.User,
+			User:       user,
 		}
 
 		if isLoggedIn {
@@ -214,13 +209,13 @@ func SortByComments(db *sql.DB) http.HandlerFunc {
 			return
 		}
 
-		cookie, err := services.GetCookieValue(r, "user_session")
+		user, err := services.GetAuthenticatedUser(db, r)
 		isLoggedIn := err == nil
 
 		data := models.ResponseData{
 			IsLoggedIn: isLoggedIn,
 			Posts:      posts,
-			User:       cookie.User,
+			User:       user,
 		}
 
 		if isLoggedIn {
@@ -267,23 +262,17 @@ func ViewPostHandler(db *sql.DB) http.HandlerFunc {
 		}
 
 		// prepare response data
+		user, err := services.GetAuthenticatedUser(db, r)
+		isLoggedIn := err == nil
+
 		data := models.ResponseData{
-			IsLoggedIn: false,
+			IsLoggedIn: isLoggedIn,
 			Posts:      []models.Post{post},
 			Comments:   comments,
+			User:       user,
 		}
 
-		// If user logged in, fill IsLoggedIn and User/Initials (reuse logic from HomeHandler)
-		cookie, _ := r.Cookie("user_session")
-		if cookie != nil && cookie.Value != "" {
-			decoded, _ := base64.StdEncoding.DecodeString(cookie.Value)
-			cookies := struct {
-				Cookie_id string
-				User      models.User
-			}{}
-			json.Unmarshal([]byte(decoded), &cookies)
-			data.IsLoggedIn = true
-			data.User = cookies.User
+		if isLoggedIn {
 			// initials
 			initials := ""
 			for _, v := range data.User.Username {

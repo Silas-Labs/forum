@@ -116,20 +116,20 @@ func DislikeHandler(db *sql.DB) http.HandlerFunc {
 func MyLikesHandler(db *sql.DB) http.HandlerFunc {
 	return func(w http.ResponseWriter, r *http.Request) {
 		if r.Method == "GET" {
-			cookie, err := services.GetCookieValue(r, "user_session")
+			user, err := services.GetAuthenticatedUser(db, r)
 			if err != nil {
 				http.Redirect(w, r, "/login", http.StatusSeeOther)
 				return
 			}
 
-			posts, err := services.GetMyLikes(db, cookie.User.UserID)
+			posts, err := services.GetMyLikes(db, user.UserID)
 			if err != nil {
 				RenderError(w, http.StatusInternalServerError, err.Error())
 				return
 			}
 
 			initials := ""
-			for _, v := range cookie.User.Username {
+			for _, v := range user.Username {
 				if unicode.IsLetter(v) {
 					initials += strings.ToUpper(string(v))
 					break
@@ -139,7 +139,7 @@ func MyLikesHandler(db *sql.DB) http.HandlerFunc {
 			data := models.ResponseData{
 				IsLoggedIn: true,
 				Posts:      posts,
-				User:       cookie.User,
+				User:       user,
 				Initials:   initials,
 			}
 			renderTemplate(w, "home", data)
@@ -153,20 +153,20 @@ func MyLikesHandler(db *sql.DB) http.HandlerFunc {
 func MyPostsHandler(db *sql.DB) http.HandlerFunc {
 	return func(w http.ResponseWriter, r *http.Request) {
 		if r.Method == "GET" {
-			cookie, err := services.GetCookieValue(r, "user_session")
+			user, err := services.GetAuthenticatedUser(db, r)
 			if err != nil {
 				http.Redirect(w, r, "/login", http.StatusSeeOther)
 				return
 			}
 
-			posts, err := services.GetMyPosts(db, cookie.User.UserID)
+			posts, err := services.GetMyPosts(db, user.UserID)
 			if err != nil {
 				RenderError(w, http.StatusInternalServerError, err.Error())
 				return
 			}
 
 			initials := ""
-			for _, v := range cookie.User.Username {
+			for _, v := range user.Username {
 				if unicode.IsLetter(v) {
 					initials += strings.ToUpper(string(v))
 					break
@@ -176,7 +176,7 @@ func MyPostsHandler(db *sql.DB) http.HandlerFunc {
 			data := models.ResponseData{
 				IsLoggedIn: true,
 				Posts:      posts,
-				User:       cookie.User,
+				User:       user,
 				Initials:   initials,
 			}
 			renderTemplate(w, "home", data)

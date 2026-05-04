@@ -1,9 +1,6 @@
 package handlers
-
 import (
 	"database/sql"
-	"encoding/base64"
-	"encoding/json"
 	"net/http"
 	"strings"
 	"time"
@@ -17,24 +14,12 @@ import (
 func CommentHandler(db *sql.DB) http.HandlerFunc {
 	return func(w http.ResponseWriter, r *http.Request) {
 		if r.Method == http.MethodPost {
-			// must not be able to comment if not logged in, so check for session cookie
-			cookie, err := r.Cookie("user_session")
+			// Get authenticated user
+			user, err := services.GetAuthenticatedUser(db, r)
 			if err != nil {
-				// fmt.Fprintln(w, "You must be logged in to comment: ", http.StatusUnauthorized)
 				http.Error(w, "You must be logged in to comment", http.StatusUnauthorized)
 				return
 			}
-
-			// parse to []bytes
-			decoded, _ := base64.StdEncoding.DecodeString(cookie.Value)
-			// Unmarshall to struct
-			cookies := struct {
-				Cookie_id string
-				User      models.User
-			}{}
-			json.Unmarshal([]byte(decoded), &cookies)
-			// Get user
-			user := cookies.User
 
 			commentText := r.FormValue("comment")
 			postID := r.FormValue("post-id")
