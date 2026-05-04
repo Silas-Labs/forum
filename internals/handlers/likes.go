@@ -2,10 +2,11 @@ package handlers
 
 import (
 	"database/sql"
+	"net/http"
+
 	"forum/internals/models"
 	"forum/internals/services"
 	"forum/internals/utils"
-	"net/http"
 )
 
 func LikeHandler(db *sql.DB) http.HandlerFunc {
@@ -16,10 +17,10 @@ func LikeHandler(db *sql.DB) http.HandlerFunc {
 
 			// check if user had already disliked the post, if so remove the dislike before ading the like
 			hasDisliked, err := services.HasUserDisliked(db, userID, postID)
-				if err != nil {
-					http.Error(w, "Failed to check dislike status", http.StatusInternalServerError)
-					return
-				}
+			if err != nil {
+				http.Error(w, "Failed to check dislike status", http.StatusInternalServerError)
+				return
+			}
 			if hasDisliked {
 				err := services.RemoveDislike(db, userID, postID)
 				if err != nil {
@@ -42,7 +43,7 @@ func LikeHandler(db *sql.DB) http.HandlerFunc {
 				}
 			}
 
-			like := models.Like {
+			like := models.Like{
 				LikeID: utils.GenerateUUID(),
 				PostID: postID,
 				UserID: userID,
@@ -54,7 +55,8 @@ func LikeHandler(db *sql.DB) http.HandlerFunc {
 				http.Error(w, "Failed to add like", http.StatusInternalServerError)
 				return
 			}
-			http.Redirect(w, r, "/", http.StatusSeeOther)}
+			http.Redirect(w, r, "/", http.StatusSeeOther)
+		}
 	}
 }
 
@@ -66,10 +68,10 @@ func DislikeHandler(db *sql.DB) http.HandlerFunc {
 
 			// check if user had already liked the post, if so remove the like before ading the dislike
 			hasLiked, err := services.HasUserLiked(db, userID, postID)
-				if err != nil {
-					http.Error(w, "Failed to check like status", http.StatusInternalServerError)
-					return
-				}
+			if err != nil {
+				http.Error(w, "Failed to check like status", http.StatusInternalServerError)
+				return
+			}
 			if hasLiked {
 				err := services.RemoveLike(db, userID, postID)
 				if err != nil {
@@ -92,11 +94,11 @@ func DislikeHandler(db *sql.DB) http.HandlerFunc {
 				}
 			}
 
-			dislike := models.Dislike {
+			dislike := models.Dislike{
 				DislikeID: utils.GenerateUUID(),
-				PostID: postID,
-				UserID: userID,
-				Counts: 1,
+				PostID:    postID,
+				UserID:    userID,
+				Counts:    1,
 			}
 
 			err = services.AddDislike(db, dislike)
@@ -106,7 +108,45 @@ func DislikeHandler(db *sql.DB) http.HandlerFunc {
 			}
 			http.Redirect(w, r, "/", http.StatusSeeOther)
 		}
-
 	}
 }
 
+func MyLikesHandler(db *sql.DB) http.HandlerFunc {
+	return func(w http.ResponseWriter, r *http.Request) {
+		if r.Method == "GET" {
+			cookie, err := services.GetCookieValue(r, "user_session")
+			if err != nil {
+				http.Redirect(w, r, "login", http.StatusTemporaryRedirect)
+			}
+
+			posts, err := services.GetMyLikes(db, cookie.User.UserID)
+			if err != nil {
+				RenderError(w, http.StatusInternalServerError, err.Error())
+			}
+			renderTemplate(w, "home", models.ResponseData{Posts: posts})
+		} else {
+			RenderError(w, http.StatusMethodNotAllowed, "Method Not Allowed")
+			return
+		}
+	}
+}
+
+func MyPostsHandler(db *sql.DB) http.HandlerFunc {
+	return func(w http.ResponseWriter, r *http.Request) {
+		if r.Method == "GET" {
+			cookie, err := services.GetCookieValue(r, "user_session")
+			if err != nil {
+				http.Redirect(w, r, "login", http.StatusTemporaryRedirect)
+			}
+
+			posts, err := services.GetMyPosts(db, cookie.User.UserID)
+			if err != nil {
+				RenderError(w, http.StatusInternalServerError, err.Error())
+			}
+			renderTemplate(w, "home", models.ResponseData{Posts: posts})
+		} else {
+			RenderError(w, http.StatusMethodNotAllowed, "Method Not Allowed")
+			return
+		}
+	}
+}
