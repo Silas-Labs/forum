@@ -3,6 +3,8 @@ package services
 import (
 	"database/sql"
 	"errors"
+	"strings"
+
 	"forum/internals/models"
 )
 
@@ -53,16 +55,16 @@ func GetPosts(db *sql.DB) ([]models.Post, error) {
 
 // Post start
 func AddPost(db *sql.DB, post models.Post) error {
-	//prepare add post sql statement with placeholders
+	// prepare add post sql statement with placeholders
 	addPost, err := db.Prepare("INSERT INTO POSTS(postId, userid, title, content, category, createdAt, image) VALUES(?,?,?,?,?,?,?)")
 	if err != nil {
 		return errors.New("Error adding post: " + err.Error())
 	}
 
-	//close after user
+	// close after user
 	defer addPost.Close()
 
-	//execute sql query
+	// execute sql query
 	_, err = addPost.Exec(post.PostID, post.UserID, post.Title, post.Content, post.Category, post.CreatedAt, post.Image)
 	if err != nil {
 		return errors.New("Error creating table to add post: " + err.Error())
@@ -71,47 +73,55 @@ func AddPost(db *sql.DB, post models.Post) error {
 }
 
 func ViewPost(db *sql.DB) ([]models.Post, error) {
-	//prepare sql query
-	viewPost, err := db.Prepare("SELECT * FROM POSTS")
+	// prepare sql query
+	viewPost, err := db.Prepare("SELECT posts.*,users.username  FROM POSTS JOIN users ON posts.userId=users.userId ORDER BY createdAt DESC")
 	if err != nil {
 		return nil, err
 	}
-	//close on complete
+	// close on complete
 	defer viewPost.Close()
 
-	//execute query all posts
+	// execute query all posts
 	posts, err := viewPost.Query()
 	if err != nil {
 		return nil, err
 	}
 
-	//slice to hold all posts
+	// slice to hold all posts
 	var Allposts []models.Post
 
-	//Read results
+	// Read results
 	for posts.Next() {
+		// initialize post struct
 		var p models.Post
-		err := posts.Scan(&p.PostID, &p.UserID, &p.Title, &p.Content, &p.Category, &p.CreatedAt, &p.Image)
+		// write values to struct
+		err := posts.Scan(&p.PostID, &p.UserID, &p.Title, &p.Content, &p.Category, &p.CreatedAt, &p.Image, &p.Username)
 		if err != nil {
 			return nil, err
 		}
-
-		//append post to Allpost Slice
+		// Capitalize first letter
+		p.Username = strings.ToUpper(string(p.Username[0])) + p.Username[1:]
+		// append post to Allpost Slice
 		Allposts = append(Allposts, p)
+	}
+
+	for i, p := range Allposts {
+		db.QueryRow(`SELECT COUNT(*) FROM likes WHERE postId = ?`, p.PostID).Scan(&Allposts[i].Likes)
+		db.QueryRow(`SELECT COUNT(*) FROM dislikes WHERE postId = ?`, p.PostID).Scan(&Allposts[i].Dislikes)
 	}
 	return Allposts, nil
 }
 
 func EditPost(db *sql.DB, post models.Post) error {
-	//prepare edit query
+	// prepare edit query
 	editPost, err := db.Prepare("UPDATE POSTS SET postId=?, userid=?, title=?, content=? , category=?, createdAt=?, image=? WHERE postid=?")
 	if err != nil {
 		return err
 	}
-	//close statement after use
+	// close statement after use
 	defer editPost.Close()
 
-	//pass post data to update and execute update
+	// pass post data to update and execute update
 	_, err = editPost.Exec(post.PostID, post.UserID, post.Title, post.Content, post.Category, post.CreatedAt, post.Image)
 	if err != nil {
 		return err
@@ -121,25 +131,66 @@ func EditPost(db *sql.DB, post models.Post) error {
 }
 
 func GetPostById(db *sql.DB, postID string) (models.Post, error) {
-	//prepare query to get post by id
-	getPost, err := db.Prepare("SELECT * FROM POSTS WHERE postId=?")
+	// prepare query to get post by id
+	getPost, err := db.Prepare("SELECT * FROM posts WHERE postId = ?")
 	if err != nil {
 		return models.Post{}, err
 	}
-	//close statement after use
 	defer getPost.Close()
 
-	//execute query with postID as parameter
+	// execute query with postID as parameter
 	row := getPost.QueryRow(postID)
 
 	var p models.Post
 
-	//scan result into post struct
-	err = row.Scan(&p.PostID, &p.UserID, &p.Title, &p.Content, &p.Category, &p.CreatedAt, &p.Image)
+	// scan post row first
+	err = row.Scan(&p.PostID, &p.UserID, &p.Title, &p.Content, &p.Category, &p.CreatedAt)
+	if err != nil {
+		return models.Post{}, err
+	}
+
+	// populate like and dislike counts after confirming post exists
+	err = db.QueryRow(`SELECT COUNT(*) FROM likes WHERE postId = ?`, postID).Scan(&p.Likes)
+	if err != nil {
+		return models.Post{}, err
+	}
+
+	err = db.QueryRow(`SELECT COUNT(*) FROM dislikes WHERE postId = ?`, postID).Scan(&p.Dislikes)
 	if err != nil {
 		return models.Post{}, err
 	}
 
 	return p, nil
 }
-//Post End
+
+func SearchPosts(db *sql.DB, query string) ([]models.Post, error) {
+	q := "%" + query + "%"
+
+	rows, err := db.Query(`
+        SELECT p.postId, p.userId, u.username, p.title, p.content, p.createdAt
+    FROM posts p
+    JOIN users u ON p.userId = u.userId
+    WHERE p.title LIKE ?
+       OR p.content LIKE ?
+       OR u.username LIKE ?
+    ORDER BY p.createdAt DESC
+    `, q, q, q)
+	if err != nil {
+		return nil, err
+	}
+	defer rows.Close()
+
+	var posts []models.Post
+	for rows.Next() {
+		var p models.Post
+		err := rows.Scan(&p.PostID, &p.UserID, &p.Username, &p.Title, &p.Content, &p.CreatedAt)
+		if err != nil {
+			return nil, err
+		}
+		posts = append(posts, p)
+	}
+
+	return posts, nil
+}
+
+// Post End

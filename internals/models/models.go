@@ -1,15 +1,15 @@
 package models
 
-import (
-	
-	"forum/pkg/utils"
-)
-
 type ResponseData struct {
 	IsLoggedIn bool
 	Posts      []Post
 	Likes      []Like
 	Comments   []Comment
+	User       User
+	Initials   string
+	StatusCode int
+	Error string
+
 }
 
 type User struct {
@@ -28,6 +28,10 @@ type Post struct {
 	Category  string
 	CreatedAt string
 	Image     string
+	Username  string
+
+	Likes int
+	Dislikes int
 }
 
 type Comment struct {
@@ -41,12 +45,18 @@ type Comment struct {
 type Like struct {
 	LikeID string
 	Counts int
+	UserID string
+	PostID string
 }
 
+type Dislike struct {
+	DislikeID string
+	Counts    int
+	UserID   string
+	PostID   string
+}
 var Data = ResponseData{
 	IsLoggedIn: false,
 }
 
-var CurrentUser = User{
-	UserID: utils.GenerateUUID(),
-}
+var CurrentUser = User{}

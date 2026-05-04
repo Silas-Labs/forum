@@ -12,17 +12,24 @@
 <body>
 <nav class="nav-bar-cont">
     <div class="display-nav-bar">
-        <p class="logo">Forum</p>
+        <a href="/"><p class="logo">Forum</p></a>
         <div>
-            <input type="search" name="" class="search-input">
+            <form action="/search" method="GET">
+                <input type="search" name="q" class="search-input" placeholder="Search...">
+                <button type="submit" class="search-btn">
+        <span class="material-symbols-outlined">search</span>
+    </button>
+            </form>
         </div>
         {{if .IsLoggedIn}}
         <div class="user-profile-cont">
             <div>
+                {{if .User}}
                 <div class="image-div">
-                    <p class="user-initial">M</p>
+                    <p class="user-initial">{{.Initials}}</p>
                 </div>
-                <p>Maxwel odongo</p>
+                <p>{{ .User.Username}}</p>
+                {{end}}
             </div>
             <div class="logout-div">
                 <a href="/logout">
@@ -49,38 +56,40 @@
         <div>
             <div class="single-sub-forum">
                 <p>Technology/IT</p>
-                <button class="btn-join">see more</button>
+                <a href="/post/category?q=technology"><button class="btn-join">see more</button></a>
             </div>
             <div class="single-sub-forum">
                 <p>Social & Community</p>
-                <button class="btn-join">see more</button>
+                <a href="/post/category?q=social"><button class="btn-join">see more</button></a>
             </div>
             <div class="single-sub-forum">
                 <p>Health & Research</p>
-                <button class="btn-join">see more</button>
+                <a href="/post/category?q=health"><button class="btn-join">see more</button></a>
             </div>
             <div class="single-sub-forum">
                 <p>Business</p>
-                <button class="btn-join">see more</button>
+                <a href="/post/category?q=business"><button class="btn-join">see more</button></a>
             </div>
             <div class="single-sub-forum">
                 <p>Agriculture</p>
-                <button class="btn-join">see more</button>
+                <a href="/post/category?q=agriculture"><button class="btn-join">see more</button></a>
             </div>
             <div class="single-sub-forum">
                 <p>Other</p>
-                <button class="btn-join">see more</button>
+                <a href="/post/category?q=other"><button class="btn-join">see more</button></a>
             </div>
         </div>
     </div>
     <div class="main-content-div">
+        {{ if .Posts}}
         {{range .Posts}}
         <div class="post-main-cont">
             <div class="user-post-profile">
-                <span style="border: 0.3rem solid var(--primary-color); border-radius: 50%; height: 4rem; width: 4rem; display: flex; align-items: center; justify-content: center;">
-                    <img class="user-post-image" src="/static/icons/maodongo.jpeg" alt="user image">
+                <span style="border: 0.2rem solid var(--primary-color); border-radius: 50%; height: 4rem; width: 4rem; display: flex; align-items: center; justify-content: center;">
+                    <img class="user-post-image" src="/static/icons/now.jpeg" alt="user image">
                 </span>
                 <div>
+                    <h3>{{.Username}}</h3>
                     <p>Posted on {{ .CreatedAt }}</p>
                 </div>
             </div>
@@ -88,29 +97,40 @@
                 <p class="post-title">{{ .Title }}</p>
                 <p class="post-text">{{ .Content }}</p>
             </div>
-            <div class="post-image-div">
+            <!--      <div class="post-image-div">
                 <img class="post-image" src="/static/icons/ai-brain.jpg" alt="post image">
-            </div>
+            </div>  -->
             <div class="interactions">
-                <div class="interactions-elem">
-                    <img class="like" src="/static/icons/forum_16dp_999999_FILL0_wght400_GRAD0_opsz20.svg" alt="comment">
-                    <p class="number">45</p>
-                </div>
-                <div class="interactions-elem">
-                    <img class="like" src="/static/icons/thumb_up_16dp_999999_FILL0_wght400_GRAD0_opsz20.svg" alt="thumbs up">
-                    <p class="number">463</p>
-                </div>
-                 <div class="interactions-elem">
-                    <img class="like" src="/static/icons/thumb_down_16dp_999999_FILL0_wght400_GRAD0_opsz20.svg" alt="thumbs down">
-                    <p class="number">463</p>
+            <div>
+                <form action="/vote/like" method="POST" style="margin: 10px;">
+    <input type="hidden" name="user_id" value="{{ .UserID }}">
+    <input type="hidden" name="post_id" value="{{ .PostID }}">
+    <button type="submit">👍 {{ .Likes }}</button>
+</form>
+</div>
+
+<div>
+<form action="/vote/dislike" method="POST" style="margin: 10px;">
+    <input type="hidden" name="user_id" value="{{ .UserID }}">
+    <input type="hidden" name="post_id" value="{{ .PostID }}">
+    <button type="submit">👎 {{ .Dislikes }}</button>
+</form>
+</div>
+                  <div class="interactions-elem">
+                   <!-- <img class="like" src="/static/icons/thumb_down_16dp_999999_FILL0_wght400_GRAD0_opsz20.svg" alt="thumbs down" style="border-width: 0.1rem; border-color: var(--primary-color); border-style: solid; border-radius: 50%; padding: 0.2rem;">
+                  --><!--  <a href="/post/{{.PostID}}/comments">Dislike</a>  -->
+                    {{/* <p class="number">463</p> */}}
                 </div>
             </div>
             <form action="/post-comment" method="POST" class="my-comment-div">
-                <input class="comment-input" type="text" value="comment" name="comment" placeholder="write a comment....." required>
+                <input class="comment-input" type="text" name="comment" placeholder="write a comment....." required>
                 <input type="hidden" name="post-id" value="{{ .PostID }}">
                 <button class="b-submit" type="submit">submit</button>
             </form>
         </div>
+        {{end}}
+        {{else}}
+        <p>No posts found</p>
         {{end}}
     </div>
     <div class="right-bar-main">
@@ -119,10 +139,8 @@
         </form>
         <p class="filter-title">Ordered By</p>
         <div class="filter-by">
-            <a href="/trending">Trending</a>
-            <a href="/">Latest post</a>
-            <a href="/most-liked">Most liked post</a>
-            <a href="/most-commented">Most commented post</a>
+            <a href="/post/likes">Most liked post</a>
+            <a href="/post/comments">Most commented post</a>
         </div>
     </div>
 </section>

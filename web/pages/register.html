@@ -6,13 +6,13 @@
 
 {{ define "contents" }}
     <div class="main">
-        {{if .Error}}
-        <p style="color: red;">{{.Error}}</p>
-        {{end}}
         <form method="POST" action="/register">
-        <p class="title">Create Account
-            <hr class="hr"/>
-        </p>
+            <p class="title">Create Account
+                <hr class="hr"/>
+            </p>
+            {{if .Error}}
+            <p style="color: red;">{{.Error}}</p>
+            {{end}}
         <input type="email" name="email" id="email" placeholder="Email..." required/>
         <input type="text" name="username" id="username" placeholder="Username..." required/>
         <input type="password" name="password" id="password" placeholder="Password..." required/>

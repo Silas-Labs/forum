@@ -11,8 +11,7 @@ func InitDB(dbPath string) (*sql.DB, error) {
 	if err != nil {
 		return nil, err
 	}
-
-	//Initialize tables
+	// Initialize tables
 	err = InitTables(db)
 	if err != nil {
 		return db, err
@@ -22,18 +21,28 @@ func InitDB(dbPath string) (*sql.DB, error) {
 }
 
 func InitTables(db *sql.DB) error {
-	//Sql Scripts to create tables
+	// Sql Scripts to create tables
 	createUsers := `CREATE TABLE IF NOT EXISTS users(
 		userId TEXT PRIMARY KEY NOT NULL, email TEXT NOT NULL UNIQUE, 
 		username TEXT NOT NULL, password TEXT NOT NULL, profile TEXT
 	)`
+
+	createSession := `CREATE TABLE IF NOT EXISTS sessions(
+    sessionId TEXT PRIMARY KEY,
+    userId TEXT NOT NULL UNIQUE,
+    createdAt TEXT NOT NULL,
+    expiresAt TEXT NOT NULL,
+    FOREIGN KEY (userId) REFERENCES users(userId) ON DELETE CASCADE
+)`
 
 	createComments := `CREATE TABLE IF NOT EXISTS comments(
 		commentId TEXT PRIMARY KEY NOT NULL,
 		userId TEXT NOT NULL,
 		postId TEXT NOT NULL,
 		content TEXT NOT NULL,
-		createdAt TEXT NOT NULL
+		createdAt TEXT NOT NULL,
+		FOREIGN KEY (userId) REFERENCES users(userId) ON DELETE CASCADE
+		FOREIGN KEY (postId) REFERENCES posts(postId) ON DELETE CASCADE
 	)`
 
 	createPosts := `CREATE TABLE IF NOT EXISTS posts(
@@ -43,10 +52,33 @@ func InitTables(db *sql.DB) error {
 		content TEXT NOT NULL,
 		category TEXT NOT NULL,
 		createdAt TEXT NOT NULL,
-		image TEXT
+		image TEXT,
+		FOREIGN KEY (userId) REFERENCES users(userId) ON DELETE CASCADE 	
 	)`
-	//Prepare statements for execution
+
+	createLikes := `CREATE TABLE IF NOT EXISTS likes (
+		likeId TEXT PRIMARY KEY NOT NULL,
+		counts INTEGER NOT NULL,
+		userId TEXT NOT NULL,
+		postId TEXT NOT NULL,
+		FOREIGN KEY (userId) REFERENCES users(userId) ON DELETE CASCADE,
+		FOREIGN KEY (postId) REFERENCES posts(postId) ON DELETE CASCADE
+	)`
+
+	createDislikes := `CREATE TABLE IF NOT EXISTS dislikes (
+		dislikeId TEXT PRIMARY KEY NOT NULL,
+		counts INTEGER NOT NULL,
+		userId TEXT NOT NULL,
+		postId TEXT NOT NULL,
+		FOREIGN KEY (userId) REFERENCES users(userId) ON DELETE CASCADE,
+		FOREIGN KEY (postId) REFERENCES posts(postId) ON DELETE CASCADE
+)`
+	// Prepare statements for execution
 	users, err := db.Prepare(createUsers)
+	if err != nil {
+		return err
+	}
+	session, err := db.Prepare(createSession)
 	if err != nil {
 		return err
 	}
@@ -59,13 +91,31 @@ func InitTables(db *sql.DB) error {
 		return err
 	}
 
-	//Close the statements after completion
+	likes, err := db.Prepare(createLikes)
+	if err != nil {
+		return nil
+	}
+
+	dislikes, err := db.Prepare(createDislikes)
+	if err != nil {
+		return nil
+	}
+
+	// Close the statements after completion
 	defer users.Close()
+	defer session.Close()
 	defer comments.Close()
 	defer posts.Close()
+	defer likes.Close()
+	defer dislikes.Close()
 
-	//Execute queries
+	// Execute queries
 	_, err = users.Exec()
+	if err != nil {
+		return err
+	}
+
+	_, err = session.Exec()
 	if err != nil {
 		return err
 	}
@@ -79,6 +129,22 @@ func InitTables(db *sql.DB) error {
 	if err != nil {
 		return err
 	}
+
+	_, err = likes.Exec()
+	if err != nil {
+		return nil
+	}
+
+	_, err = dislikes.Exec()
+	if err != nil {
+		return nil
+	}
+
+	// clear sessions
+	//_, err = db.Exec("DELETE FROM sqlite_sequence WHERE table='sessions'")
+	//if err != nil {
+	//	fmt.Println(err)
+	//}
 
 	return nil
 }
