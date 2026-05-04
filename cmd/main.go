@@ -21,7 +21,6 @@ func main() {
 	defer db.Close()
 
 	http.Handle("/static/", http.StripPrefix("/static/", http.FileServer(http.Dir("web/static/"))))
-	http.HandleFunc("/", handlers.HomeHandler(db))
 	http.HandleFunc("/login", handlers.LoginHandler(db))
 	http.HandleFunc("/register", handlers.RegisterHandler(db))
 	http.HandleFunc("/logout", handlers.Logout)
@@ -32,6 +31,7 @@ func main() {
 	http.HandleFunc("/post-comment", middleware.Authorize(middleware.Handler(handlers.CommentHandler(db))))
 	http.HandleFunc("/vote/like", middleware.Authorize(middleware.Handler(handlers.LikeHandler(db))))
 	http.HandleFunc("/vote/dislike", middleware.Authorize(middleware.Handler(handlers.DislikeHandler(db))))
+	http.HandleFunc("/", handlers.HomeHandler(db))
 
 	fmt.Println("Server is running on http://localhost:8080")
 	if err:=http.ListenAndServe(":8080", nil); err != nil {
