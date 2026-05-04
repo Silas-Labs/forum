@@ -140,22 +140,12 @@ func SortByLikes(db *sql.DB) http.HandlerFunc {
 			http.Error(w, "Template error", http.StatusInternalServerError)
 			return
 		}
-
-		data.Posts, _ = services.ViewPost(db)
+		posts, _ := services.ViewByLikes(db)
 		_ = tmpl
 
-		filtered := []models.Post{}
-
-		category := r.URL.Query().Get("q")
-
-		for _, v := range data.Posts {
-			if strings.Contains(strings.ToLower(v.Category), strings.ToLower(category)) {
-				filtered = append(filtered, v)
-			}
-		}
 		isLoggedIn, _ := r.Cookie("user_session")
 
-		data := models.ResponseData{IsLoggedIn: isLoggedIn == nil, Posts: filtered}
+		data := models.ResponseData{IsLoggedIn: isLoggedIn == nil, Posts: posts}
 
 		// Execute template and pass in data
 		renderTemplate(w, "home", data)
