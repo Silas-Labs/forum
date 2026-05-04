@@ -1,318 +1,316 @@
 :root {
-    --primary-color:  rgb(29, 90, 59);
+  --primary-color: rgb(29, 90, 59);
 }
 
 * {
-    margin: 0rem;
-    font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+  margin: 0rem;
+  font-family: "Segoe UI", Tahoma, Geneva, Verdana, sans-serif;
 }
 
 .nav-bar-cont {
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    padding: 1.7rem 1rem;
-    background-color: rgb(230, 222, 222);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 1.7rem 1rem;
+  background-color: rgb(230, 222, 222);
 }
 
 .display-nav-bar {
-    display: flex;
-    align-items: center;
-    gap: 2rem;
+  display: flex;
+  align-items: center;
+  gap: 2rem;
 }
 
 .logo {
-    font-size: 2.2rem;
-    color: rgb(29, 90, 59);
-    font-weight: bold;
+  font-size: 2.2rem;
+  color: rgb(29, 90, 59);
+  font-weight: bold;
 }
 
 .btn {
-    padding: 0.5rem 2rem;
-    border-radius: 0.4rem;
+  padding: 0.5rem 2rem;
+  border-radius: 0.4rem;
 }
 
 .btn:hover {
-    cursor: pointer;
+  cursor: pointer;
 }
 
 .login-btn {
-    background-color: var(--primary-color);
-    font-weight: bold;
-    color: #fff;
+  background-color: var(--primary-color);
+  font-weight: bold;
+  color: #fff;
 }
 
 .search-input {
-    padding: 0.4rem 2.4rem;
-    border-radius: 0.4rem;
-    width: 35rem;
-    border: 0.1rem solid silver;
-    outline-style: none;
-    background-image: url('../icons//search.svg');
-    background-repeat: no-repeat;
-    background-position: 0.4rem 0.7rem;
-    font-size: 1.2rem;
-    opacity: 0.7;
-
+  padding: 0.4rem 2.4rem;
+  border-radius: 0.4rem;
+  width: 35rem;
+  border: 0.1rem solid silver;
+  outline-style: none;
+  background-image: url("../icons//search.svg");
+  background-repeat: no-repeat;
+  background-position: 0.4rem 0.7rem;
+  font-size: 1.2rem;
+  opacity: 0.7;
 }
 
 .search-input:focus {
-    outline-color: gray;
+  outline-color: gray;
 }
 
 .display-btns {
-    padding-left: 2rem;
-    display: flex;
-    gap: 1.5rem;
+  padding-left: 2rem;
+  display: flex;
+  gap: 1.5rem;
 }
 
 .sign-up-btn {
-    background-color: #fff;
-    border: 0.1rem solid silver;
-    font-weight: bold;
+  background-color: #fff;
+  border: 0.1rem solid silver;
+  font-weight: bold;
 }
 
 .sign-up-btn:hover {
-    background-color: var(--primary-color);
-    color: #fff;
+  background-color: var(--primary-color);
+  color: #fff;
 }
 
 .user-initial {
-    padding: 0.5rem;
-    text-align: center;
-    font-weight: bolder;
-    font-size: 1.4rem;
-    border-radius: 50%;
+  padding: 0.5rem;
+  text-align: center;
+  font-weight: bolder;
+  font-size: 1.4rem;
+  border-radius: 50%;
 }
 
 .image-div {
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    width: 2.5rem;
-    height: 2.5rem;
-    border:0.2rem solid var(--primary-color);
-    border-radius: 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 2.5rem;
+  height: 2.5rem;
+  border: 0.2rem solid var(--primary-color);
+  border-radius: 50%;
 }
 
 .user-profile-cont {
-    display: flex;
-    align-items: center;
-    justify-content: right;
-    gap: 2rem;
+  display: flex;
+  align-items: center;
+  justify-content: right;
+  gap: 2rem;
 }
 
 .main-content-cont {
-    display: flex;
-    align-items: start;
-    justify-content: center;
-    width: 100%;
-    height: 100%;
-    margin: 2rem 0rem;
-    gap: 3rem;
+  display: flex;
+  align-items: start;
+  justify-content: center;
+  width: 100%;
+  height: 100%;
+  margin: 2rem 0rem;
+  gap: 3rem;
 }
 
 .left-bar-main-cont {
-    display: flex;
-    flex-direction: column;
-    background-color: #fcf7f7;
-    padding: 2rem 1rem;
-    border-radius: 0.4rem;
-    gap: 2rem;
+  display: flex;
+  flex-direction: column;
+  background-color: #fcf7f7;
+  padding: 2rem 1rem;
+  border-radius: 0.4rem;
+  gap: 2rem;
 }
 
 .logout-icon {
-    width: 2.5rem;
-    height: 2.5rem;
-    cursor: pointer;
+  width: 2.5rem;
+  height: 2.5rem;
+  cursor: pointer;
 }
 
 .single-sub-forum {
-    display: flex;
-    padding: 1rem 0rem;
-    align-items: center;
-    justify-content: space-between;
-    gap: 1.5rem;
+  display: flex;
+  padding: 1rem 0rem;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1.5rem;
 }
 
-.single-sub-forum >p {
-    font-weight: bold;
-    opacity: 0.7;
+.single-sub-forum > p {
+  font-weight: bold;
+  opacity: 0.7;
 }
 
 .topics {
-    font-weight: bold;
-    font-size: 1.4rem;
-    opacity: 0.7;
+  font-weight: bold;
+  font-size: 1.4rem;
+  opacity: 0.7;
 }
 
 .btn-join {
-    border: 0rem;
-    border-radius: 0.4rem;
-    padding: 0.4rem 0.8rem;
-    background-color: var(--primary-color);
-    color: #fff;
-    cursor: pointer;
+  border: 0rem;
+  border-radius: 0.4rem;
+  padding: 0.4rem 0.8rem;
+  background-color: var(--primary-color);
+  color: #fff;
+  cursor: pointer;
 }
 
 .post-main-cont {
-    padding: 0.7rem 0.5rem;
-    background-color: #f1ebeb;
-    border-radius: 0.4rem;
+  padding: 0.7rem 0.5rem;
+  background-color: #f1ebeb;
+  border-radius: 0.4rem;
 }
 
 .post-image-div {
-    width: 100%;
-    height: 40vh;
+  width: 100%;
+  height: 40vh;
 }
 
 .post-image {
-    width: inherit;
-    height: inherit;
+  width: inherit;
+  height: inherit;
 }
 
 .interactions {
-    display: flex;
-    gap: 2rem;
+  display: flex;
+  gap: 2rem;
 }
 
 .username {
-    font-weight: bold;
-    opacity: 0.7;
+  font-weight: bold;
+  opacity: 0.7;
 }
 
 .post-title {
-    font-size: 1.5rem;
-    font-weight: bold;
-    padding: 0.5rem 0rem;
-    color: #00bcd4;
+  font-size: 1.5rem;
+  font-weight: bold;
+  padding: 0.5rem 0rem;
+  color: #00bcd4;
 }
 
 /* Post view specific adjustments */
 .post-view-container .post-image-div {
-    width: 60%;
-    max-width: 700px;
-    height: auto;
-    margin: 12px 0;
+  width: 60%;
+  max-width: 700px;
+  height: auto;
+  margin: 12px 0;
 }
 
 .post-view-container .post-image {
-    width: 100%;
-    height: auto;
-    object-fit: cover;
-    border-radius: 8px;
-    box-shadow: 0 4px 12px rgba(0,0,0,0.08);
+  width: 100%;
+  height: auto;
+  object-fit: cover;
+  border-radius: 8px;
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.08);
 }
 
 /* Comment form layout inside post view */
 .post-view-container .comments-section .comment-form {
-    display: flex;
-    gap: 12px;
-    align-items: flex-start;
+  display: flex;
+  gap: 12px;
+  align-items: flex-start;
 }
 
 .post-view-container .comments-section .comment-form textarea {
-    width: 70%;
-    min-height: 80px;
+  width: 70%;
+  min-height: 80px;
 }
 
 .post-view-container .comments-section .comment-form button {
-    align-self: flex-start;
+  align-self: flex-start;
 }
 
 .interactions-elem {
-    display: flex;
-    padding: 0.5rem 0rem;
+  display: flex;
+  padding: 0.5rem 0rem;
 }
 
 .user-post-profile {
-    display: flex;
-    padding: 0.5rem 0rem;
-    gap: 1rem;
+  display: flex;
+  padding: 0.5rem 0rem;
+  gap: 1rem;
 }
 
 .user-post-image {
-    width: 3.5rem;
-    height: 3.5rem;
-    border-radius: 50%;
+  width: 3.5rem;
+  height: 3.5rem;
+  border-radius: 50%;
 }
 
 .like {
-    font-size: 0.3rem;
+  font-size: 0.3rem;
 }
 
 .number {
-    font-weight: bold;
-    opacity: 0.5;
+  font-weight: bold;
+  opacity: 0.5;
 }
 
 .post-text {
-    padding: 0.5rem 0rem;
+  padding: 0.5rem 0rem;
 }
 
 .filter-by {
-    display: flex;
-    flex-direction: column;
-    gap: 1rem;
+  display: flex;
+  flex-direction: column;
+  gap: 1rem;
 }
 
 .filter-by > a {
-    padding: 0.7rem 3rem;
-    background-color: rgb(252, 241, 227);
-    border-radius: 0.5rem;
-    text-decoration: none;
-    font-size: 1.2rem;
-    cursor: pointer;
+  padding: 0.7rem 3rem;
+  background-color: rgb(252, 241, 227);
+  border-radius: 0.5rem;
+  text-decoration: none;
+  font-size: 1.2rem;
+  cursor: pointer;
 }
 
 .filter-title {
-    font-size: 1.4rem;
-    padding-bottom: 2rem;
+  font-size: 1.4rem;
+  padding-bottom: 2rem;
 }
 
 .comment-input {
-    outline-color: silver;
-    width: 60%;
-    border: 0.1rem solid silver;
-    border-radius: 0.4rem;
-    padding: 0.3rem 0.5rem;
+  outline-color: silver;
+  width: 60%;
+  border: 0.1rem solid silver;
+  border-radius: 0.4rem;
+  padding: 0.3rem 0.5rem;
 }
 
 .b-submit {
-    padding: 0.3rem 1rem;
-    border-radius: 0.4rem;
-    background-color: black;
-    color: #fff;
+  padding: 0.3rem 1rem;
+  border-radius: 0.4rem;
+  background-color: black;
+  color: #fff;
 }
 
 @media (max-width: 780px) {
- .nav-bar-cont {
+  .nav-bar-cont {
     flex-direction: column;
- }
- .display-nav-bar {
+  }
+  .display-nav-bar {
     flex-direction: column;
- }
- .main-content-cont {
+  }
+  .main-content-cont {
     flex-direction: column;
     padding: 0.4rem 2rem;
- }
+  }
 }
 
-
 .main-content-div {
-    display: flex;
-    flex-direction: column;
-    align-items: center;   
-    gap: 30px;              
-    padding-top: 20px;
-    padding-bottom: 50px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 30px;
+  padding-top: 20px;
+  padding-bottom: 50px;
 }
 
 .post-main-cont {
-    width: 100%;
-    max-width: 700px;
-    background-color: #ffffff;
-    border-radius: 12px;
-    padding: 25px;
-    box-shadow: 0 4px 15px rgba(0, 0, 0, 0.05);
+  width: 100%;
+  max-width: 700px;
+  background-color: #ffffff;
+  border-radius: 12px;
+  padding: 25px;
+  box-shadow: 0 4px 15px rgba(0, 0, 0, 0.05);
 }
