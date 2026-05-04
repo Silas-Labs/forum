@@ -33,7 +33,7 @@ func InitTables(db *sql.DB) error {
 		postId TEXT NOT NULL,
 		content TEXT NOT NULL,
 		createdAt TEXT NOT NULL,
-		FOREIGN KEY (userId) REFERENCES users(userId) ON DELETE CASCADE
+		FOREIGN KEY (userId) REFERENCES users(userId) ON DELETE CASCADE,
 		FOREIGN KEY (postId) REFERENCES posts(postId) ON DELETE CASCADE
 	)`
 
@@ -88,7 +88,7 @@ func InitTables(db *sql.DB) error {
 	if err != nil {
 		return err
 	}
-	
+
 	comments, err := db.Prepare(createComments)
 	if err != nil {
 		return err
