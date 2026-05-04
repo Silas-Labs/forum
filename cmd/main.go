@@ -24,9 +24,11 @@ func main() {
 	http.HandleFunc("/login", handlers.LoginHandler(db))
 	http.HandleFunc("/register", handlers.RegisterHandler(db))
 	http.HandleFunc("/logout", handlers.Logout(db))
-	http.HandleFunc("/search",handlers.SearchHandler(db))
+	http.HandleFunc("/search", handlers.SearchHandler(db))
 	http.HandleFunc("/post/create", handlers.CreatePostHandler(db))
 	http.HandleFunc("/post/category", handlers.FilterByCategory(db))
+	http.HandleFunc("/post/my-likes", handlers.MyLikesHandler(db))
+	http.HandleFunc("/post/my-posts", handlers.MyPostsHandler(db))
 	http.HandleFunc("/post/likes", handlers.SortByLikes(db))
 	http.HandleFunc("/post/comments", handlers.SortByComments(db))
 	http.HandleFunc("/post-comment", middleware.Authorize(middleware.Handler(handlers.CommentHandler(db))))
@@ -35,7 +37,7 @@ func main() {
 	http.HandleFunc("/", handlers.HomeHandler(db))
 
 	fmt.Println("Server is running on http://localhost:8080")
-	if err:=http.ListenAndServe(":8080", nil); err != nil {
+	if err := http.ListenAndServe(":8080", nil); err != nil {
 		fmt.Println("Server Error: ", err)
 	}
 }
