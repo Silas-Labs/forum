@@ -1,36 +1,38 @@
 {{ define "head" }}
-    <meta charset="UTF-8" />
-    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <link rel="stylesheet" href="/static/css/login.css" />
-{{ end }}
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<link rel="stylesheet" href="/static/css/login.css" />
+{{ end }} {{ define "contents" }}
+<div class="gen-layout">
+  <div class="main-login">
+    <div class="login-head">
+      <h2>Welcome to Forum</h2>
+    </div>
 
-{{ define "contents" }}
-    <div class="gen-layout">
-      <div class="main-login">
-        <div class="login-head">
-          <h2>Welcome to Forum</h2>
+    <div class="login-form">
+      {{if .Error}}
+      <p style="color: red">{{.Error}}</p>
+      {{end}}
+      <form action="/login" method="POST" class="form">
+        <div>
+          <p>Email</p>
+          <input
+            type="email"
+            name="email"
+            minlength="4"
+            maxlength="50"
+            required
+          />
         </div>
 
-      <div class="login-form">
-        {{if .Error}}
-        <p style="color: red;">{{.Error}}</p>
-        {{end}}
-        <form action="/login" method="POST" class="form">
-          <div>
-            <p>Email</p>
-            <input type="email" name="email" minlength="4" maxlength="50" required />
-          </div>
-
-          <div>
-            <p>
-              password
-            </p>
-            <input type="password" name="password" minlength="6" required />
-          </div>
-          <button type="submit">Login</button>
-        </form>
-        <span>New here? <a href="/register">Register Now!</a></span>
-      </div>
+        <div>
+          <p>password</p>
+          <input type="password" name="password" minlength="6" required />
+        </div>
+        <button type="submit">Login</button>
+      </form>
+      <span>New here? <a href="/register">Register Now!</a></span>
     </div>
-    </div>
+  </div>
+</div>
 {{ end }}

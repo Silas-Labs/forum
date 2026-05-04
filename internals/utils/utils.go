@@ -8,6 +8,7 @@ import (
 	"unicode"
 
 	"github.com/gofrs/uuid"
+	"golang.org/x/crypto/bcrypt"
 )
 
 const (
@@ -148,4 +149,18 @@ func GenerateUUID() string {
 
 func GetCurrentTime() string {
 	return time.Now().Format("2006-01-02 15:04:05")
+}
+
+
+func HashPass(password string) (string, error) {
+	hash, err := bcrypt.GenerateFromPassword([]byte(password), 10)
+	if err != nil {
+		return "Error", err
+	}
+	return string(hash), nil
+}
+
+func ComparePass(password, hash string) bool {
+	hashed := bcrypt.CompareHashAndPassword([]byte(hash), []byte(password))
+	return hashed == nil
 }

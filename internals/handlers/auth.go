@@ -13,7 +13,7 @@ import (
 
 	"forum/internals/models"
 	"forum/internals/services"
-	"forum/pkg/utils"
+	"forum/internals/utils"
 
 	"github.com/gofrs/uuid"
 )
@@ -23,37 +23,18 @@ func LoginHandler(db *sql.DB) http.HandlerFunc {
 		if r.Method == "POST" {
 			email := r.FormValue("email")
 			password := r.FormValue("password")
-
-			// Validate using temp credentials
-			// emailErr := utils.VerifyEmail(email)
-			// passwordErr := utils.VerifyPassword(password)
-
-			/*if emailErr != nil || passwordErr != nil {
-				error := "Invalid credentials"
-				if emailErr != nil {
-					error = emailErr.Error()
-				} else if passwordErr != nil {
-					error = passwordErr.Error()
-				}
-				renderTemplate(w, "login", map[string]interface{}{"Error": error})
-				fmt.Println(emailErr, passwordErr)
-				return
-			}*/
-
 			// get user from db
 			user, err := services.GetUser(db, email)
 			if err != nil {
-				fmt.Println("Error fetching user", err)
+				RenderError(w, http.StatusInternalServerError, "We couldn't access your account data right now.")
 				return
 			}
-
 			// compare password and hash
 			if !utils.ComparePass(password, user.Password) {
 				error := "Incorrect username or password"
 				renderTemplate(w, "login", map[string]any{"Error": error})
 				return
 			}
-
 			// Login successfull, populate user struct, cookie and redirect to home page
 			var currentUser models.User
 			currentUser.Email = user.Email
@@ -114,9 +95,11 @@ func LoginHandler(db *sql.DB) http.HandlerFunc {
 			fmt.Println("cookie set redirecting to home")
 			http.Redirect(w, r, "/", http.StatusSeeOther)
 			return
+		}else if r.Method=="GET" {
+			renderTemplate(w, "login", models.ResponseData{IsLoggedIn: false}) 
+		}else {
+			RenderError(w,http.StatusBadRequest,"Bad request")
 		}
-
-		renderTemplate(w, "login", models.ResponseData{IsLoggedIn: false})
 	}
 }
 
@@ -129,6 +112,11 @@ func RegisterHandler(database *sql.DB) http.HandlerFunc {
 			confirmPassword := r.FormValue("confirm_password")
 
 			// Validate input format
+
+			if err := utils.ValidateEmail(email); err != nil {
+				RenderError(w, http.StatusBadRequest, err.Error())
+				return
+			}
 			if err := utils.ValidateEmail(email); err != nil {
 				renderTemplate(w, "register", map[string]interface{}{"Error": err.Error()})
 				return
@@ -152,13 +140,16 @@ func RegisterHandler(database *sql.DB) http.HandlerFunc {
 			newuser := models.User{
 				Username:       username,
 				Password:       hashedPass,
-				Email:          email,
+				Email:          strings.ToLower(email),
 				UserID:         utils.GenerateUUID(),
 				ProfilePicture: "",
 			}
 
-			services.AddUser(database, newuser)
-
+			err:=services.AddUser(database, newuser)
+if err != nil {
+    RenderError(w, http.StatusInternalServerError, "Failed to create your account. Please try again.")
+    return
+}
 			// Registration successful (temp credentials)
 			http.Redirect(w, r, "/login", http.StatusSeeOther)
 			return
@@ -166,7 +157,7 @@ func RegisterHandler(database *sql.DB) http.HandlerFunc {
 			renderTemplate(w, "register", models.ResponseData{IsLoggedIn: false})
 			return
 		} else {
-			w.WriteHeader(http.StatusMethodNotAllowed)
+			RenderError(w, http.StatusBadRequest, "Invalid Request Method")			
 			return
 		}
 	}
@@ -219,14 +210,18 @@ func renderTemplate(w http.ResponseWriter, tmpl string, data interface{}) {
 
 func HomeHandler(db *sql.DB) http.HandlerFunc {
 	return func(w http.ResponseWriter, r *http.Request) {
+		if r.URL.Path != "/" {
+			RenderError(w, http.StatusNotFound, "The page you are looking for does not exist.")
+			return
+		}
 		_, err := r.Cookie("user_session")
 		isLoggedIn := err == nil
 
 		initialPosts, err := services.ViewPost(db) // pass db, not nil
-		if err != nil {
-			http.Error(w, "Database error in home handler: "+err.Error(), http.StatusInternalServerError)
-			return
-		}
+if err != nil {
+    RenderError(w, http.StatusInternalServerError, "Database connection failed.")
+    return
+}
 		if isLoggedIn {
 			// get cookie
 			cookie, _ := r.Cookie("user_session")
@@ -256,4 +251,23 @@ func HomeHandler(db *sql.DB) http.HandlerFunc {
 			renderTemplate(w, "home", data)
 		}
 	}
+}
+
+
+func RenderError(w http.ResponseWriter, status int, message string) {
+    // If no message is provided, use the official HTTP text
+    if message == "" {
+        message = http.StatusText(status)
+    }
+
+    data := models.ResponseData{
+        IsLoggedIn: false,
+        StatusCode: status,
+        Error:      message,
+    }
+
+    // Set the actual HTTP header status
+    w.WriteHeader(status)
+    // Render the new error page
+    renderTemplate(w, "error", data)
 }

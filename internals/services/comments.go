@@ -25,21 +25,21 @@ func AddComment(db *sql.DB, comment models.Comment) error {
 
 func ViewComment(db *sql.DB) ([]models.Post, error) {
 	viewComment, err := db.Prepare(`SELECT 
-    p.postId,
-    p.userId,
-    p.title,
-    p.content,
-    p.category,
-    p.createdAt,
-    p.image,
+		p.postId,
+		p.userId,
+		p.title,
+		p.content,
+		p.category,
+		p.createdAt,
+		p.image,
     COUNT(c.commentId) AS comment_count
-FROM posts p
-LEFT JOIN comments c 
+	FROM posts p
+	LEFT JOIN comments c 
     ON p.postId = c.postId
-GROUP BY 
-    p.postId, p.userId, p.title, p.content, 
-    p.category, p.createdAt, p.image
-ORDER BY comment_count DESC;`)
+	GROUP BY 
+		p.postId, p.userId, p.title, p.content, 
+		p.category, p.createdAt, p.image
+	ORDER BY comment_count DESC;`)
 	if err != nil {
 		fmt.Println("Error editing comment: ", err)
 		return nil, err

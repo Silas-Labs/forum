@@ -7,19 +7,20 @@ import (
 	"forum/internals/models"
 )
 
-func AddUser(db *sql.DB, user models.User) {
+func AddUser(db *sql.DB, user models.User)error {
 	addUser, err := db.Prepare("INSERT INTO USERS VALUES(?,?,?,?,?)")
 	if err != nil {
 		fmt.Println("Error adding user: ", err)
-		return
+		return err
 	}
 	defer addUser.Close()
 	result, err := addUser.Exec(user.UserID, user.Email, user.Username, user.Password, user.ProfilePicture)
 	if err != nil {
 		fmt.Println("Error creating table: ", err)
-		return
+		return err
 	}
 	fmt.Println(result.LastInsertId())
+	return nil
 }
 
 func GetUser(db *sql.DB, email string) (*models.User, error) {

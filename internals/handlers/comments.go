@@ -11,7 +11,7 @@ import (
 
 	"forum/internals/models"
 	"forum/internals/services"
-	"forum/pkg/utils"
+	"forum/internals/utils"
 )
 
 // listen for both get and post requests
