@@ -7,6 +7,9 @@ type ResponseData struct {
 	Comments   []Comment
 	User       User
 	Initials   string
+	StatusCode int
+	Error string
+
 }
 
 type User struct {
