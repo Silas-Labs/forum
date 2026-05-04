@@ -7,23 +7,29 @@
 <div class="create-post-container">
   <h1>Create a New Post</h1>
 
-  <form
-    action="/post/create"
-    method="POST"
-    class="post-form"
-    enctype="multipart/form-data"
-  >
-    <div class="form-group">
-      <label for="title">Title</label>
-      <input
-        type="text"
-        id="title"
-        name="title"
-        placeholder="Give your post a title"
-        required
-        maxlength="100"
-      />
-    </div>
+        <div class="form-group">
+            <p>Select post category</p>
+            <div>
+                <input type="checkbox" name="Health" value="Health" id="">
+                <label for="Health">Health</lable>
+            </div>
+            <div>
+                <input type="checkbox" name="Technology" value="Technology" id="">
+                <label for="Technology">Technology</lable>
+            </div>
+            <div>
+                <input type="checkbox" name="Agriculture" value="Agriculture" id="">
+                <label for="Agriculture">Agriculture</lable>
+            </div>
+            <div>
+                <input type="checkbox" name="Business" value="Business" id="">
+                <label for="Business">Business</lable>
+            </div>
+            <div>
+                <input type="checkbox" name="Other" value="Other" id="">
+                <label for="Other">Other</lable>
+            </div>
+        </div>
 
     <div class="form-group">
       <label for="category">Category</label>

@@ -8,23 +8,25 @@
 }
 
 .nav-bar-cont {
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  padding: 1.7rem 1rem;
-  background-color: rgb(230, 222, 222);
+    display: flex;
+    align-items: center;
+    width: 100%;
+    background-color: rgb(230, 222, 222);
 }
 
 .display-nav-bar {
-  display: flex;
-  align-items: center;
-  gap: 2rem;
+    width: 100%;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 0.5rem 6rem;
 }
 
 .logo {
-  font-size: 2.2rem;
-  color: rgb(29, 90, 59);
-  font-weight: bold;
+    font-size: 2rem;
+    color: rgb(29, 90, 59);
+    font-weight: bolder;
+    text-decoration: none;
 }
 
 .btn {
@@ -40,23 +42,6 @@
   background-color: var(--primary-color);
   font-weight: bold;
   color: #fff;
-}
-
-.search-input {
-  padding: 0.4rem 2.4rem;
-  border-radius: 0.4rem;
-  width: 35rem;
-  border: 0.1rem solid silver;
-  outline-style: none;
-  background-image: url("../icons//search.svg");
-  background-repeat: no-repeat;
-  background-position: 0.4rem 0.7rem;
-  font-size: 1.2rem;
-  opacity: 0.7;
-}
-
-.search-input:focus {
-  outline-color: gray;
 }
 
 .display-btns {
@@ -102,13 +87,14 @@
 }
 
 .main-content-cont {
-  display: flex;
-  align-items: start;
-  justify-content: center;
-  width: 100%;
-  height: 100%;
-  margin: 2rem 0rem;
-  gap: 3rem;
+    display: flex;
+    align-items: start;
+    justify-content: center;
+    width: 100%;
+    max-width: 150%;
+    height: 100%;
+    margin: 2rem 0rem;
+    gap: 3rem;
 }
 
 .left-bar-main-cont {
@@ -249,6 +235,16 @@
   padding: 0.5rem 0rem;
 }
 
+.btn-new-post {
+    background-color: var(--primary-color);
+    color: #fff;
+    border-radius: 0.5rem;
+    border: 0rem;
+    padding: 0.4rem 1rem;
+    margin-bottom: 2rem;
+    cursor: pointer;
+}
+
 .filter-by {
   display: flex;
   flex-direction: column;
@@ -282,6 +278,23 @@
   border-radius: 0.4rem;
   background-color: black;
   color: #fff;
+}
+
+.no-post {
+    width: 36rem;
+    height: 30vh;
+    background-color: #f1ebeb;
+    display: flex;
+    align-items: start;
+    justify-content: center;
+    border-radius: 0.4rem;
+}
+
+.no-post > p {
+    font-size: 1.3rem;
+    font-weight: bold;
+    opacity: 0.6;
+    padding: 1rem 0rem;
 }
 
 @media (max-width: 780px) {
