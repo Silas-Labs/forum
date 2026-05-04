@@ -96,6 +96,9 @@ func ViewByLikes(db *sql.DB) ([]models.Post, error) {
 		if err != nil {
 			return nil, err
 		}
+		p.Likes = likeCount
+		// populate dislikes as well
+		db.QueryRow(`SELECT COUNT(*) FROM dislikes WHERE postId = ?`, p.PostID).Scan(&p.Dislikes)
 		posts = append(posts, p)
 
 	}
@@ -103,7 +106,11 @@ func ViewByLikes(db *sql.DB) ([]models.Post, error) {
 }
 
 func GetMyLikes(db *sql.DB, userId string) ([]models.Post, error) {
-	query, err := db.Prepare(`SELECT posts.* FROM posts JOIN likes.postId ON posts.postId WHERE likes.postId=?`)
+	query, err := db.Prepare(`SELECT p.postId, p.userId, p.title, p.content, p.category, p.createdAt, p.image, u.username
+	FROM posts p
+	JOIN likes l ON p.postId = l.postId
+	JOIN users u ON p.userId = u.userId
+	WHERE l.userId = ?`)
 	if err != nil {
 		return nil, err
 	}
@@ -117,7 +124,13 @@ func GetMyLikes(db *sql.DB, userId string) ([]models.Post, error) {
 
 	for rows.Next() {
 		var p models.Post
-		rows.Scan(&p.PostID, &p.UserID, &p.Title, &p.Content, &p.CreatedAt, &p.Image)
+		err := rows.Scan(&p.PostID, &p.UserID, &p.Title, &p.Content, &p.Category, &p.CreatedAt, &p.Image, &p.Username)
+		if err != nil {
+			return nil, err
+		}
+		// populate likes/dislikes counts for this post
+		db.QueryRow(`SELECT COUNT(*) FROM likes WHERE postId = ?`, p.PostID).Scan(&p.Likes)
+		db.QueryRow(`SELECT COUNT(*) FROM dislikes WHERE postId = ?`, p.PostID).Scan(&p.Dislikes)
 		Posts = append(Posts, p)
 	}
 
@@ -145,6 +158,9 @@ func GetMyPosts(db *sql.DB, userId string) ([]models.Post, error) {
 			println(err.Error())
 			return nil, err
 		}
+		// populate likes/dislikes counts for this post
+		db.QueryRow(`SELECT COUNT(*) FROM likes WHERE postId = ?`, p.PostID).Scan(&p.Likes)
+		db.QueryRow(`SELECT COUNT(*) FROM dislikes WHERE postId = ?`, p.PostID).Scan(&p.Dislikes)
 		Posts = append(Posts, p)
 	}
 	fmt.Println(Posts)
