@@ -14,7 +14,9 @@
     <div class="display-nav-bar">
         <a href="/"><p class="logo">Forum</p></a>
         <div>
-            <input type="search" name="" class="search-input">
+            <form action="/search" method="GET">
+                <input type="search" name="q" class="search-input" placeholder="Search...">
+            </form>
         </div>
         {{if .IsLoggedIn}}
         <div class="user-profile-cont">
