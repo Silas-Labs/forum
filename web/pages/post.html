@@ -2,56 +2,51 @@
 <meta charset="UTF-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1.0" />
 <link rel="stylesheet" href="../static/css/post.css" />
+{{ end }}
 
-{{ end }} {{ define "contents" }}
+{{ define "contents" }}
 <div class="create-post-container">
   <h1>Create a New Post</h1>
 
-        <div class="form-group">
-            <p>Select post category</p>
-            <div>
-                <input type="checkbox" name="Health" value="Health" id="">
-                <label for="Health">Health</lable>
-            </div>
-            <div>
-                <input type="checkbox" name="Technology" value="Technology" id="">
-                <label for="Technology">Technology</lable>
-            </div>
-            <div>
-                <input type="checkbox" name="Agriculture" value="Agriculture" id="">
-                <label for="Agriculture">Agriculture</lable>
-            </div>
-            <div>
-                <input type="checkbox" name="Business" value="Business" id="">
-                <label for="Business">Business</lable>
-            </div>
-            <div>
-                <input type="checkbox" name="Other" value="Other" id="">
-                <label for="Other">Other</lable>
-            </div>
-        </div>
+  <form action="/post/create" method="POST" enctype="multipart/form-data">
+    <div class="form-group">
+      <label for="title">Title</label>
+      <input type="text" id="title" name="title" placeholder="Give your post a title" required maxlength="100">
+    </div>
+
 
     <div class="form-group">
-      <label for="category">Category</label>
-      <select name="category" id="category" required>
-        <option value="" disabled selected>Select a category</option>
-        <option value="Health">Health</option>
-        <option value="Technology">Technology</option>
-        <option value="Business">Business</option>
-        <option value="Agriculture">Agriculture</option>
-        <option value="Other">Other</option>
-      </select>
+      <p>Select post category</p>
+
+      <div>
+        <input type="checkbox" id="health" name="category" value="Health">
+        <label for="health">Health</label>
+      </div>
+
+      <div>
+        <input type="checkbox" id="technology" name="category" value="Technology">
+        <label for="technology">Technology</label>
+      </div>
+
+      <div>
+        <input type="checkbox" id="agriculture" name="category" value="Agriculture">
+        <label for="agriculture">Agriculture</label>
+      </div>
+
+      <div>
+        <input type="checkbox" id="business" name="category" value="Business">
+        <label for="business">Business</label>
+      </div>
+
+      <div>
+        <input type="checkbox" id="other" name="category" value="Other">
+        <label for="other">Other</label>
+      </div>
     </div>
 
     <div class="form-group">
       <label for="content">Content</label>
-      <textarea
-        id="content"
-        name="content"
-        rows="10"
-        placeholder="What's on your mind?"
-        required
-      ></textarea>
+      <textarea id="content" name="content" rows="10" placeholder="What's on your mind?" required></textarea>
     </div>
 
     <div class="form-group">
@@ -63,6 +58,7 @@
       <button type="submit" class="btn-submit">Publish Post</button>
       <a href="/" class="btn-cancel">Cancel</a>
     </div>
+
   </form>
 </div>
 {{ end }}
