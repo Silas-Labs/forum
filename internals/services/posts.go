@@ -132,7 +132,7 @@ func EditPost(db *sql.DB, post models.Post) error {
 
 func GetPostById(db *sql.DB, postID string) (models.Post, error) {
 	// prepare query to get post by id
-	getPost, err := db.Prepare("SELECT * FROM posts WHERE postId = ?")
+	getPost, err := db.Prepare("SELECT p.*, u.username FROM posts p JOIN users u ON p.userId = u.userId WHERE p.postId = ?")
 	if err != nil {
 		return models.Post{}, err
 	}
@@ -143,8 +143,8 @@ func GetPostById(db *sql.DB, postID string) (models.Post, error) {
 
 	var p models.Post
 
-	// scan post row first
-	err = row.Scan(&p.PostID, &p.UserID, &p.Title, &p.Content, &p.Category, &p.CreatedAt, &p.Image)
+	// scan post row including username
+	err = row.Scan(&p.PostID, &p.UserID, &p.Title, &p.Content, &p.Category, &p.CreatedAt, &p.Image, &p.Username)
 	if err != nil {
 		return models.Post{}, err
 	}
@@ -187,6 +187,10 @@ func SearchPosts(db *sql.DB, query string) ([]models.Post, error) {
 		if err != nil {
 			return nil, err
 		}
+		// populate like and dislike counts
+		db.QueryRow(`SELECT COUNT(*) FROM likes WHERE postId = ?`, p.PostID).Scan(&p.Likes)
+		db.QueryRow(`SELECT COUNT(*) FROM dislikes WHERE postId = ?`, p.PostID).Scan(&p.Dislikes)
+
 		posts = append(posts, p)
 	}
 

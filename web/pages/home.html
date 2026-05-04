@@ -94,7 +94,7 @@
                 <div class="interactions">
                     <div>
                         <form action="/vote/like" method="POST" style="margin: 10px;">
-                            <input type="hidden" name="user_id" value="{{ .UserID }}">
+                            <input type="hidden" name="user_id" value="{{ $.User.UserID }}">
                             <input type="hidden" name="post_id" value="{{ .PostID }}">
                             <button type="submit">👍 {{ .Likes }}</button>
                         </form>
@@ -102,10 +102,13 @@
 
                     <div>
                         <form action="/vote/dislike" method="POST" style="margin: 10px;">
-                            <input type="hidden" name="user_id" value="{{ .UserID }}">
+                            <input type="hidden" name="user_id" value="{{ $.User.UserID }}">
                             <input type="hidden" name="post_id" value="{{ .PostID }}">
                             <button type="submit">👎 {{ .Dislikes }}</button>
                         </form>
+                    </div>
+                    <div style="margin: 10px;">
+                        <a href="/post/view?id={{ .PostID }}" style="text-decoration: none; color: var(--primary-color); font-weight: bold;">View Full Post & Comments</a>
                     </div>
                     <div class="interactions-elem">
                         <!-- <img class="like" src="/static/icons/thumb_down_16dp_999999_FILL0_wght400_GRAD0_opsz20.svg" alt="thumbs down" style="border-width: 0.1rem; border-color: var(--primary-color); border-style: solid; border-radius: 50%; padding: 0.2rem;">

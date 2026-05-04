@@ -3,6 +3,8 @@ package handlers
 import (
 	"database/sql"
 	"net/http"
+	"strings"
+	"unicode"
 
 	"forum/internals/models"
 	"forum/internals/services"
@@ -116,14 +118,31 @@ func MyLikesHandler(db *sql.DB) http.HandlerFunc {
 		if r.Method == "GET" {
 			cookie, err := services.GetCookieValue(r, "user_session")
 			if err != nil {
-				http.Redirect(w, r, "login", http.StatusTemporaryRedirect)
+				http.Redirect(w, r, "/login", http.StatusSeeOther)
+				return
 			}
 
 			posts, err := services.GetMyLikes(db, cookie.User.UserID)
 			if err != nil {
 				RenderError(w, http.StatusInternalServerError, err.Error())
+				return
 			}
-			renderTemplate(w, "home", models.ResponseData{Posts: posts})
+
+			initials := ""
+			for _, v := range cookie.User.Username {
+				if unicode.IsLetter(v) {
+					initials += strings.ToUpper(string(v))
+					break
+				}
+			}
+
+			data := models.ResponseData{
+				IsLoggedIn: true,
+				Posts:      posts,
+				User:       cookie.User,
+				Initials:   initials,
+			}
+			renderTemplate(w, "home", data)
 		} else {
 			RenderError(w, http.StatusMethodNotAllowed, "Method Not Allowed")
 			return
@@ -136,14 +155,31 @@ func MyPostsHandler(db *sql.DB) http.HandlerFunc {
 		if r.Method == "GET" {
 			cookie, err := services.GetCookieValue(r, "user_session")
 			if err != nil {
-				http.Redirect(w, r, "login", http.StatusTemporaryRedirect)
+				http.Redirect(w, r, "/login", http.StatusSeeOther)
+				return
 			}
 
 			posts, err := services.GetMyPosts(db, cookie.User.UserID)
 			if err != nil {
 				RenderError(w, http.StatusInternalServerError, err.Error())
+				return
 			}
-			renderTemplate(w, "home", models.ResponseData{Posts: posts})
+
+			initials := ""
+			for _, v := range cookie.User.Username {
+				if unicode.IsLetter(v) {
+					initials += strings.ToUpper(string(v))
+					break
+				}
+			}
+
+			data := models.ResponseData{
+				IsLoggedIn: true,
+				Posts:      posts,
+				User:       cookie.User,
+				Initials:   initials,
+			}
+			renderTemplate(w, "home", data)
 		} else {
 			RenderError(w, http.StatusMethodNotAllowed, "Method Not Allowed")
 			return

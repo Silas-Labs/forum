@@ -135,67 +135,105 @@ func AllPostsHandler(db *sql.DB) http.HandlerFunc {
 
 func FilterByCategory(db *sql.DB) http.HandlerFunc {
 	return func(w http.ResponseWriter, r *http.Request) {
-		tmpl, err := template.ParseFiles("web/pages/base.html", "web/pages/home.html")
+		posts, err := services.ViewPost(db)
 		if err != nil {
-			http.Error(w, "Template error", http.StatusInternalServerError)
+			RenderError(w, http.StatusInternalServerError, "Database error")
 			return
 		}
 
-		data.Posts, _ = services.ViewPost(db)
-		_ = tmpl
-
 		filtered := []models.Post{}
-
 		category := r.URL.Query().Get("q")
 
-		for _, v := range data.Posts {
+		for _, v := range posts {
 			if strings.Contains(strings.ToLower(v.Category), strings.ToLower(category)) {
 				filtered = append(filtered, v)
 			}
 		}
-		isLoggedIn, _ := r.Cookie("user_session")
 
-		data := models.ResponseData{IsLoggedIn: isLoggedIn == nil, Posts: filtered}
+		cookie, err := services.GetCookieValue(r, "user_session")
+		isLoggedIn := err == nil
+		
+		data := models.ResponseData{
+			IsLoggedIn: isLoggedIn,
+			Posts:      filtered,
+			User:       cookie.User,
+		}
 
-		// Execute template and pass in data
+		if isLoggedIn {
+			initials := ""
+			for _, v := range data.User.Username {
+				if unicode.IsLetter(v) {
+					initials += strings.ToUpper(string(v))
+					break
+				}
+			}
+			data.Initials = initials
+		}
+
 		renderTemplate(w, "home", data)
 	}
 }
 
 func SortByLikes(db *sql.DB) http.HandlerFunc {
 	return func(w http.ResponseWriter, r *http.Request) {
-		tmpl, err := template.ParseFiles("web/pages/base.html", "web/pages/home.html")
+		posts, err := services.ViewByLikes(db)
 		if err != nil {
-			http.Error(w, "Template error", http.StatusInternalServerError)
+			RenderError(w, http.StatusInternalServerError, "Database error")
 			return
 		}
-		posts, _ := services.ViewByLikes(db)
-		_ = tmpl
 
-		isLoggedIn, _ := r.Cookie("user_session")
+		cookie, err := services.GetCookieValue(r, "user_session")
+		isLoggedIn := err == nil
 
-		data := models.ResponseData{IsLoggedIn: isLoggedIn == nil, Posts: posts}
+		data := models.ResponseData{
+			IsLoggedIn: isLoggedIn,
+			Posts:      posts,
+			User:       cookie.User,
+		}
 
-		// Execute template and pass in data
+		if isLoggedIn {
+			initials := ""
+			for _, v := range data.User.Username {
+				if unicode.IsLetter(v) {
+					initials += strings.ToUpper(string(v))
+					break
+				}
+			}
+			data.Initials = initials
+		}
+
 		renderTemplate(w, "home", data)
 	}
 }
 
 func SortByComments(db *sql.DB) http.HandlerFunc {
 	return func(w http.ResponseWriter, r *http.Request) {
-		tmpl, err := template.ParseFiles("web/pages/base.html", "web/pages/home.html")
+		posts, err := services.ViewComment(db)
 		if err != nil {
-			http.Error(w, "Template error", http.StatusInternalServerError)
+			RenderError(w, http.StatusInternalServerError, "Database error")
 			return
 		}
-		posts, _ := services.ViewComment(db)
-		_ = tmpl
 
-		isLoggedIn, _ := r.Cookie("user_session")
+		cookie, err := services.GetCookieValue(r, "user_session")
+		isLoggedIn := err == nil
 
-		data := models.ResponseData{IsLoggedIn: isLoggedIn == nil, Posts: posts}
+		data := models.ResponseData{
+			IsLoggedIn: isLoggedIn,
+			Posts:      posts,
+			User:       cookie.User,
+		}
 
-		// Execute template and pass in data
+		if isLoggedIn {
+			initials := ""
+			for _, v := range data.User.Username {
+				if unicode.IsLetter(v) {
+					initials += strings.ToUpper(string(v))
+					break
+				}
+			}
+			data.Initials = initials
+		}
+
 		renderTemplate(w, "home", data)
 	}
 }

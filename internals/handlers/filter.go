@@ -3,6 +3,8 @@ package handlers
 import (
 	"database/sql"
 	"net/http"
+	"strings"
+	"unicode"
 
 	"forum/internals/models"
 	"forum/internals/services"
@@ -14,16 +16,30 @@ func SearchHandler(db *sql.DB) http.HandlerFunc {
 
 		posts, err := services.SearchPosts(db, query)
 		if err != nil {
-			http.Error(w, "Error searching posts", http.StatusInternalServerError)
+			RenderError(w, http.StatusInternalServerError, "Error searching posts")
 			return
 		}
 
-		data := struct {
-			Posts []models.Post
-		}{
-			Posts: posts,
+		cookie, err := services.GetCookieValue(r, "user_session")
+		isLoggedIn := err == nil
+
+		data := models.ResponseData{
+			IsLoggedIn: isLoggedIn,
+			Posts:      posts,
+			User:       cookie.User,
 		}
 
-		renderTemplate(w, "home", models.ResponseData{Posts: data.Posts})
+		if isLoggedIn {
+			initials := ""
+			for _, v := range data.User.Username {
+				if unicode.IsLetter(v) {
+					initials += strings.ToUpper(string(v))
+					break
+				}
+			}
+			data.Initials = initials
+		}
+
+		renderTemplate(w, "home", data)
 	}
 }
