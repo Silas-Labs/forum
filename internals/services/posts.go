@@ -99,8 +99,11 @@ func ViewPost(db *sql.DB) ([]models.Post, error) {
 		if err != nil {
 			return nil, err
 		}
-		// Capitalize first letter
-		p.Username = strings.ToUpper(string(p.Username[0])) + p.Username[1:]
+		// Capitalize first letter and set Initials
+		if len(p.Username) > 0 {
+			p.Username = strings.ToUpper(string(p.Username[0])) + p.Username[1:]
+			p.Initials = string(p.Username[0])
+		}
 		// append post to Allpost Slice
 		Allposts = append(Allposts, p)
 	}
@@ -149,6 +152,11 @@ func GetPostById(db *sql.DB, postID string) (models.Post, error) {
 		return models.Post{}, err
 	}
 
+	if len(p.Username) > 0 {
+		p.Username = strings.ToUpper(string(p.Username[0])) + p.Username[1:]
+		p.Initials = string(p.Username[0])
+	}
+
 	// populate like and dislike counts after confirming post exists
 	err = db.QueryRow(`SELECT COUNT(*) FROM likes WHERE postId = ?`, postID).Scan(&p.Likes)
 	if err != nil {
@@ -186,6 +194,10 @@ func SearchPosts(db *sql.DB, query string) ([]models.Post, error) {
 		err := rows.Scan(&p.PostID, &p.UserID, &p.Username, &p.Title, &p.Content, &p.CreatedAt)
 		if err != nil {
 			return nil, err
+		}
+		if len(p.Username) > 0 {
+			p.Username = strings.ToUpper(string(p.Username[0])) + p.Username[1:]
+			p.Initials = string(p.Username[0])
 		}
 		// populate like and dislike counts
 		db.QueryRow(`SELECT COUNT(*) FROM likes WHERE postId = ?`, p.PostID).Scan(&p.Likes)

@@ -103,6 +103,7 @@ func ViewByLikes(db *sql.DB) ([]models.Post, error) {
 		// capitalize username first letter for display consistency
 		if p.Username != "" {
 			p.Username = strings.ToUpper(string(p.Username[0])) + p.Username[1:]
+			p.Initials = string(p.Username[0])
 		}
 		// populate dislikes as well
 		db.QueryRow(`SELECT COUNT(*) FROM dislikes WHERE postId = ?`, p.PostID).Scan(&p.Dislikes)
@@ -135,6 +136,10 @@ func GetMyLikes(db *sql.DB, userId string) ([]models.Post, error) {
 		if err != nil {
 			return nil, err
 		}
+		if len(p.Username) > 0 {
+			p.Username = strings.ToUpper(string(p.Username[0])) + p.Username[1:]
+			p.Initials = string(p.Username[0])
+		}
 		// populate likes/dislikes counts for this post
 		db.QueryRow(`SELECT COUNT(*) FROM likes WHERE postId = ?`, p.PostID).Scan(&p.Likes)
 		db.QueryRow(`SELECT COUNT(*) FROM dislikes WHERE postId = ?`, p.PostID).Scan(&p.Dislikes)
@@ -164,6 +169,10 @@ func GetMyPosts(db *sql.DB, userId string) ([]models.Post, error) {
 		if err != nil {
 			println(err.Error())
 			return nil, err
+		}
+		if len(p.Username) > 0 {
+			p.Username = strings.ToUpper(string(p.Username[0])) + p.Username[1:]
+			p.Initials = string(p.Username[0])
 		}
 		// populate likes/dislikes counts for this post
 		db.QueryRow(`SELECT COUNT(*) FROM likes WHERE postId = ?`, p.PostID).Scan(&p.Likes)
