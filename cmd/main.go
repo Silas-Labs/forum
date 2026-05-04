@@ -25,6 +25,7 @@ func main() {
 	http.HandleFunc("/login", handlers.LoginHandler(db))
 	http.HandleFunc("/register", handlers.RegisterHandler(db))
 	http.HandleFunc("/logout", handlers.Logout)
+	http.HandleFunc("/search",handlers.SearchHandler(db))
 	http.HandleFunc("/post/create", handlers.CreatePostHandler(db))
 	http.HandleFunc("/post/category", handlers.FilterByCategory(db))
 	http.HandleFunc("/post/likes", handlers.SortByLikes(db))
