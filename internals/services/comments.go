@@ -3,7 +3,6 @@ package services
 import (
 	"database/sql"
 	"errors"
-	"fmt"
 
 	"forum/internals/models"
 )
@@ -15,11 +14,11 @@ func AddComment(db *sql.DB, comment models.Comment) error {
 		return errors.New("Error adding comment: " + err.Error())
 	}
 	defer addComment.Close()
-	result, err := addComment.Exec(comment.CommentID, comment.UserID, comment.PostID, comment.Content, comment.CreatedAt)
+	_, err = addComment.Exec(comment.CommentID, comment.UserID, comment.PostID, comment.Content, comment.CreatedAt)
 	if err != nil {
 		return errors.New("Error creating table to add comment: " + err.Error())
 	}
-	fmt.Println(result.LastInsertId())
+	// fmt.Println(result.LastInsertId())
 	return nil
 }
 
@@ -41,13 +40,14 @@ func ViewComment(db *sql.DB) ([]models.Post, error) {
 		p.category, p.createdAt, p.image
 	ORDER BY comment_count DESC;`)
 	if err != nil {
-		fmt.Println("Error editing comment: ", err)
+
+		// fmt.Println("Error editing comment: ", err)
 		return nil, err
 	}
 	defer viewComment.Close()
 	comments, err := viewComment.Query()
 	if err != nil {
-		fmt.Println("Error retrieving users: ", err)
+		// fmt.Println("Error retrieving users: ", err)
 		return nil, err
 	}
 
@@ -76,15 +76,15 @@ func ViewComment(db *sql.DB) ([]models.Post, error) {
 func EditComment(db *sql.DB, comment models.Comment) {
 	editComment, err := db.Prepare("UPDATE COMMENT SET commentId=?, userId=?, postId=?, content=?, createdAt=? WHERE commentId=?")
 	if err != nil {
-		fmt.Println("Error editing comment: ", err)
+		// fmt.Println("Error editing comment: ", err)
 		return
 	}
 	defer editComment.Close()
-	result, err := editComment.Exec(comment.CommentID, comment.UserID, comment.PostID, comment.Content, comment.CreatedAt)
+	_, err = editComment.Exec(comment.CommentID, comment.UserID, comment.PostID, comment.Content, comment.CreatedAt)
 	if err != nil {
-		fmt.Println("Error editing comment: ", err)
+		// fmt.Println("Error editing comment: ", err)
 	}
-	fmt.Println(result.LastInsertId())
+	// fmt.Println(result.LastInsertId())
 }
 
 // Comment End

@@ -4,7 +4,6 @@ import (
 	"database/sql"
 	"encoding/base64"
 	"encoding/json"
-	"fmt"
 	"html/template"
 	"net/http"
 	"strings"
@@ -61,7 +60,6 @@ func LoginHandler(db *sql.DB) http.HandlerFunc {
 			if err != nil && err != sql.ErrNoRows {
 				// real database error
 				http.Error(w, "Internal server error", http.StatusInternalServerError)
-				fmt.Println("DB error:", err)
 				return
 			}
 
@@ -74,7 +72,7 @@ func LoginHandler(db *sql.DB) http.HandlerFunc {
 			_, err = db.Exec(`INSERT INTO sessions (sessionId, userId, createdAt, expiresAt)
    						 VALUES (?, ?, ?, ?)`, cookie_id.String(), user.UserID, time.Now(), time.Now().Add(6*time.Hour))
 			if err != nil {
-				fmt.Println("Error creating session:", err)
+				http.Error(w, "Failed to create session", http.StatusInternalServerError)
 				return
 			}
 
@@ -89,8 +87,6 @@ func LoginHandler(db *sql.DB) http.HandlerFunc {
 				Path:    "/",
 				Expires: time.Now().Add(6 * time.Hour),
 			})
-			println(string(data))
-			fmt.Println("cookie set redirecting to home")
 			http.Redirect(w, r, "/", http.StatusSeeOther)
 			return
 		} else if r.Method == "GET" {

@@ -4,7 +4,6 @@ import (
 	"database/sql"
 	"encoding/base64"
 	"encoding/json"
-	"fmt"
 	"net/http"
 	"strings"
 	"time"
@@ -21,7 +20,8 @@ func CommentHandler(db *sql.DB) http.HandlerFunc {
 			// must not be able to comment if not logged in, so check for session cookie
 			cookie, err := r.Cookie("user_session")
 			if err != nil {
-				fmt.Fprintln(w, "You must be logged in to comment: ", http.StatusUnauthorized)
+				// fmt.Fprintln(w, "You must be logged in to comment: ", http.StatusUnauthorized)
+				http.Error(w, "You must be logged in to comment", http.StatusUnauthorized)
 				return
 			}
 
@@ -39,11 +39,13 @@ func CommentHandler(db *sql.DB) http.HandlerFunc {
 			commentText := r.FormValue("comment")
 			postID := r.FormValue("post-id")
 			if postID == "" {
-				fmt.Fprintln(w, "Post ID is required: ", http.StatusBadRequest)
+				// fmt.Fprintln(w, "Post ID is required: ", http.StatusBadRequest)
+				http.Error(w, "Post ID is required", http.StatusBadRequest)
 				return
 			}
 			if strings.TrimSpace(commentText) == "" {
-				fmt.Fprintln(w, "Comment content can't be empty: ", http.StatusBadRequest)
+				// fmt.Fprintln(w, "Comment content can't be empty: ", http.StatusBadRequest)
+				http.Error(w, "Comment content can't be empty", http.StatusBadRequest)
 				return
 			} else {
 				comment := models.Comment{
@@ -55,7 +57,8 @@ func CommentHandler(db *sql.DB) http.HandlerFunc {
 				}
 				err := services.AddComment(db, comment)
 				if err != nil {
-					fmt.Fprintln(w, "Error adding comment: ", err.Error(), http.StatusInternalServerError)
+					// fmt.Fprintln(w, "Error adding comment: ", err.Error(), http.StatusInternalServerError)
+					http.Error(w, "Error adding comment: "+err.Error(), http.StatusInternalServerError)
 					return
 				}
 				http.Redirect(w, r, "/", http.StatusSeeOther)
