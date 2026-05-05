@@ -19,7 +19,7 @@ func LoginHandler(db *sql.DB) http.HandlerFunc {
 			email := r.FormValue("email")
 			password := r.FormValue("password")
 			// get user from db
-			user, err := services.GetUser(db, email,"")
+			user, err := services.GetUser(db, email, "")
 			if err != nil {
 				RenderError(w, http.StatusInternalServerError, "We couldn't access your account data right now.")
 				return
@@ -101,7 +101,7 @@ func RegisterHandler(database *sql.DB) http.HandlerFunc {
 			}
 
 			if checkcred != nil {
-				renderTemplate(w, "register", map[string]any{"Error": "Username and/or email already exists "})
+				renderTemplate(w, http.StatusBadRequest, "register", map[string]any{"Error": "Username and/or email already exists "})
 				return
 			}
 
@@ -142,7 +142,7 @@ func Logout(db *sql.DB) http.HandlerFunc {
 }
 
 // Helper function to render templates to avoid code duplication
-func renderTemplate(w http.ResponseWriter, code int,tmpl string, data interface{}) {
+func renderTemplate(w http.ResponseWriter, code int, tmpl string, data interface{}) {
 	// You must parse the base and the specific page together
 	files := []string{"web/pages/base.html", "web/pages/" + tmpl + ".html"}
 
@@ -192,7 +192,7 @@ func HomeHandler(db *sql.DB) http.HandlerFunc {
 			}
 			data.Initials = initials
 		}
-		
+
 		renderTemplate(w, http.StatusOK, "home", data)
 	}
 }
