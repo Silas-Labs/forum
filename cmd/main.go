@@ -13,7 +13,7 @@ func main() {
 	fmt.Println("Starting server...")
 
 	fmt.Println("Initializing DB...")
-	db, err := DB.InitDB("./internals/db/data/forum.db")
+	db, err := DB.InitDB("./internals/db/forum.db")
 	if err != nil {
 		fmt.Println("Error initializing database:", err)
 		return
@@ -31,9 +31,12 @@ func main() {
 	http.HandleFunc("/post/my-posts", handlers.MyPostsHandler(db))
 	http.HandleFunc("/post/likes", handlers.SortByLikes(db))
 	http.HandleFunc("/post/comments", handlers.SortByComments(db))
-	http.HandleFunc("/post-comment", middleware.Authorize(middleware.Handler(handlers.CommentHandler(db))))
-	http.HandleFunc("/vote/like", middleware.Authorize(middleware.Handler(handlers.LikeHandler(db))))
-	http.HandleFunc("/vote/dislike", middleware.Authorize(middleware.Handler(handlers.DislikeHandler(db))))
+	http.HandleFunc("/post/view", handlers.ViewPostHandler(db))
+	http.HandleFunc("/comment/vote/like", middleware.Authorize(db, handlers.CommentLikeHandler(db)))
+	http.HandleFunc("/comment/vote/dislike", middleware.Authorize(db, handlers.CommentDislikeHandler(db)))
+	http.HandleFunc("/post-comment", middleware.Authorize(db, handlers.CommentHandler(db)))
+	http.HandleFunc("/vote/like", middleware.Authorize(db, handlers.LikeHandler(db)))
+	http.HandleFunc("/vote/dislike", middleware.Authorize(db, handlers.DislikeHandler(db)))
 	http.HandleFunc("/", handlers.HomeHandler(db))
 
 	fmt.Println("Server is running on http://localhost:8080")

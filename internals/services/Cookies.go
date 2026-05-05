@@ -1,33 +1,32 @@
 package services
 
 import (
-	"encoding/base64"
-	"encoding/json"
+	"database/sql"
 	"net/http"
 
 	"forum/internals/models"
 )
 
-func GetCookieValue(r *http.Request, name string) (struct {
-	Cookie_id string
-	User      models.User
-}, error,
-) {
-	cookie, err := r.Cookie(name)
-
-	if err != nil || cookie.Value == "" {
-		return struct {
-			Cookie_id string
-			User      models.User
-		}{}, err
+func GetAuthenticatedUser(db *sql.DB, r *http.Request) (models.User, error) {
+	cookie, err := r.Cookie("user_session")
+	if err != nil {
+		return models.User{}, err
 	}
 
-	cookieString, _ := base64.StdEncoding.DecodeString(cookie.Value)
-	cookies := struct {
-		Cookie_id string
-		User      models.User
-	}{}
-	json.Unmarshal([]byte(cookieString), &cookies)
+	session, err := GetSession(db, cookie.Value)
+	if err != nil {
+		return models.User{}, err
+	}
 
-	return cookies, nil
+	if IsSessionExpired(session.ExpiresAt) {
+		DeleteSession(db, session.SessionID)
+		return models.User{}, sql.ErrNoRows
+	}
+
+	user, err := GetUserByID(db, session.UserID)
+	if err != nil {
+		return models.User{}, err
+	}
+
+	return user, nil
 }

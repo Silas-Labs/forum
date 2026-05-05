@@ -7,33 +7,30 @@ import (
 	"forum/internals/models"
 )
 
-func AddUser(db *sql.DB, user models.User)error {
+func AddUser(db *sql.DB, user models.User) error {
 	addUser, err := db.Prepare("INSERT INTO USERS VALUES(?,?,?,?,?)")
 	if err != nil {
 		fmt.Println("Error adding user: ", err)
 		return err
 	}
 	defer addUser.Close()
-	result, err := addUser.Exec(user.UserID, user.Email, user.Username, user.Password, user.ProfilePicture)
+	_, err = addUser.Exec(user.UserID, user.Email, user.Username, user.Password, user.ProfilePicture)
 	if err != nil {
-		fmt.Println("Error creating table: ", err)
 		return err
 	}
-	fmt.Println(result.LastInsertId())
 	return nil
 }
 
-func GetUser(db *sql.DB, email string) (*models.User, error) {
+func GetUser(db *sql.DB, email, username string) (*models.User, error) {
 	user := &models.User{}
-	viewUsers, err := db.Prepare("SELECT * FROM USERS WHERE email=?")
+	var viewUsers *sql.Stmt
+	viewUsers, err := db.Prepare("SELECT * FROM USERS WHERE email=? OR username=?")
 	if err != nil {
-		fmt.Println("Error retrieving user: ", err)
 		return nil, err
 	}
 	defer viewUsers.Close()
-	users, err := viewUsers.Query(email)
+	users, err := viewUsers.Query(email, username)
 	if err != nil {
-		fmt.Println("Error retrieving users: ", err)
 		return nil, err
 	}
 	for users.Next() {

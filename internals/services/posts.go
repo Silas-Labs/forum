@@ -99,8 +99,11 @@ func ViewPost(db *sql.DB) ([]models.Post, error) {
 		if err != nil {
 			return nil, err
 		}
-		// Capitalize first letter
-		p.Username = strings.ToUpper(string(p.Username[0])) + p.Username[1:]
+		// Capitalize first letter and set Initials
+		if len(p.Username) > 0 {
+			p.Username = strings.ToUpper(string(p.Username[0])) + p.Username[1:]
+			p.Initials = string(p.Username[0])
+		}
 		// append post to Allpost Slice
 		Allposts = append(Allposts, p)
 	}
@@ -132,7 +135,7 @@ func EditPost(db *sql.DB, post models.Post) error {
 
 func GetPostById(db *sql.DB, postID string) (models.Post, error) {
 	// prepare query to get post by id
-	getPost, err := db.Prepare("SELECT * FROM posts WHERE postId = ?")
+	getPost, err := db.Prepare("SELECT p.*, u.username FROM posts p JOIN users u ON p.userId = u.userId WHERE p.postId = ?")
 	if err != nil {
 		return models.Post{}, err
 	}
@@ -143,10 +146,15 @@ func GetPostById(db *sql.DB, postID string) (models.Post, error) {
 
 	var p models.Post
 
-	// scan post row first
-	err = row.Scan(&p.PostID, &p.UserID, &p.Title, &p.Content, &p.Category, &p.CreatedAt)
+	// scan post row including username
+	err = row.Scan(&p.PostID, &p.UserID, &p.Title, &p.Content, &p.Category, &p.CreatedAt, &p.Image, &p.Username)
 	if err != nil {
 		return models.Post{}, err
+	}
+
+	if len(p.Username) > 0 {
+		p.Username = strings.ToUpper(string(p.Username[0])) + p.Username[1:]
+		p.Initials = string(p.Username[0])
 	}
 
 	// populate like and dislike counts after confirming post exists
@@ -187,6 +195,14 @@ func SearchPosts(db *sql.DB, query string) ([]models.Post, error) {
 		if err != nil {
 			return nil, err
 		}
+		if len(p.Username) > 0 {
+			p.Username = strings.ToUpper(string(p.Username[0])) + p.Username[1:]
+			p.Initials = string(p.Username[0])
+		}
+		// populate like and dislike counts
+		db.QueryRow(`SELECT COUNT(*) FROM likes WHERE postId = ?`, p.PostID).Scan(&p.Likes)
+		db.QueryRow(`SELECT COUNT(*) FROM dislikes WHERE postId = ?`, p.PostID).Scan(&p.Dislikes)
+
 		posts = append(posts, p)
 	}
 
