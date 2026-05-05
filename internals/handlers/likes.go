@@ -1,11 +1,11 @@
 package handlers
- 
+
 import (
 	"database/sql"
 	"net/http"
 	"strings"
 	"unicode"
- 
+
 	"forum/internals/models"
 	"forum/internals/services"
 	"forum/internals/utils"
@@ -146,7 +146,7 @@ func MyLikesHandler(db *sql.DB) http.HandlerFunc {
 				User:       user,
 				Initials:   initials,
 			}
-			renderTemplate(w, "home", data)
+			renderTemplate(w, http.StatusOK, "home", data)
 		} else {
 			RenderError(w, http.StatusMethodNotAllowed, "Method Not Allowed")
 			return
@@ -183,7 +183,7 @@ func MyPostsHandler(db *sql.DB) http.HandlerFunc {
 				User:       user,
 				Initials:   initials,
 			}
-			renderTemplate(w, "home", data)
+			renderTemplate(w, http.StatusOK, "home", data)
 		} else {
 			RenderError(w, http.StatusMethodNotAllowed, "Method Not Allowed")
 			return

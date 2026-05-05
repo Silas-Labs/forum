@@ -32,7 +32,7 @@ func CreatePostHandler(db *sql.DB) http.HandlerFunc {
 			}
 			// Replace "post.html" with the correct path to your template
 			// Ensure you are using your template execution logic here
-			renderTemplate(w, "post", nil)
+			renderTemplate(w, http.StatusOK, "post", nil)
 			return
 		}
 
@@ -165,7 +165,7 @@ func FilterByCategory(db *sql.DB) http.HandlerFunc {
 			data.Initials = initials
 		}
 
-		renderTemplate(w, "home", data)
+		renderTemplate(w, http.StatusOK, "home", data)
 	}
 }
 
@@ -197,7 +197,7 @@ func SortByLikes(db *sql.DB) http.HandlerFunc {
 			data.Initials = initials
 		}
 
-		renderTemplate(w, "home", data)
+		renderTemplate(w, http.StatusOK, "home", data)
 	}
 }
 
@@ -229,7 +229,7 @@ func SortByComments(db *sql.DB) http.HandlerFunc {
 			data.Initials = initials
 		}
 
-		renderTemplate(w, "home", data)
+		renderTemplate(w, http.StatusOK, "home", data)
 	}
 }
 
@@ -284,6 +284,6 @@ func ViewPostHandler(db *sql.DB) http.HandlerFunc {
 			data.Initials = initials
 		}
 
-		renderTemplate(w, "post_view", data)
+		renderTemplate(w, http.StatusOK, "post_view", data)
 	}
 }

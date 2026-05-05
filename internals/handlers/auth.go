@@ -27,7 +27,7 @@ func LoginHandler(db *sql.DB) http.HandlerFunc {
 			// compare password and hash
 			if !utils.ComparePass(password, user.Password) {
 				error := "Incorrect username or password"
-				renderTemplate(w, "login", map[string]any{"Error": error})
+				renderTemplate(w, http.StatusUnauthorized, "login", map[string]any{"Error": error})
 				return
 			}
 			
@@ -50,7 +50,7 @@ func LoginHandler(db *sql.DB) http.HandlerFunc {
 			http.Redirect(w, r, "/", http.StatusSeeOther)
 			return
 		} else if r.Method == "GET" {
-			renderTemplate(w, "login", models.ResponseData{IsLoggedIn: false})
+			renderTemplate(w, http.StatusOK, "login", models.ResponseData{IsLoggedIn: false})
 		} else {
 			RenderError(w, http.StatusBadRequest, "Bad request")
 		}
@@ -67,20 +67,20 @@ func RegisterHandler(database *sql.DB) http.HandlerFunc {
 
 			// Validate input format
 			if err := utils.ValidateEmail(email); err != nil {
-				renderTemplate(w, "register", map[string]any{"Error": err.Error()})
+				renderTemplate(w, http.StatusBadRequest, "register", map[string]any{"Error": err.Error()})
 				return
 			}
 			if err := utils.ValidateUsername(username); err != nil {
-				renderTemplate(w, "register", map[string]any{"Error": err.Error()})
+				renderTemplate(w, http.StatusBadRequest, "register", map[string]any{"Error": err.Error()})
 				return
 			}
 			if err := utils.ValidatePassword(password); err != nil {
-				renderTemplate(w, "register", map[string]any{"Error": err.Error()})
+				renderTemplate(w, http.StatusBadRequest, "register", map[string]any{"Error": err.Error()})
 				return
 			}
 
 			if password != confirmPassword {
-				renderTemplate(w, "register", map[string]any{"Error": "Passwords do not match"})
+				renderTemplate(w, http.StatusBadRequest, "register", map[string]any{"Error": "Passwords do not match"})
 				return
 			}
 
@@ -103,10 +103,10 @@ func RegisterHandler(database *sql.DB) http.HandlerFunc {
 			http.Redirect(w, r, "/login", http.StatusSeeOther)
 			return
 		} else if r.Method == "GET" {
-			renderTemplate(w, "register", models.ResponseData{IsLoggedIn: false})
+			renderTemplate(w, http.StatusOK, "register", models.ResponseData{IsLoggedIn: false})
 			return
 		} else {
-			RenderError(w, http.StatusBadRequest, "Invalid Request Method")
+			RenderError(w, http.StatusMethodNotAllowed, "Invalid Request Method")
 			return
 		}
 	}
@@ -131,7 +131,7 @@ func Logout(db *sql.DB) http.HandlerFunc {
 }
 
 // Helper function to render templates to avoid code duplication
-func renderTemplate(w http.ResponseWriter, tmpl string, data interface{}) {
+func renderTemplate(w http.ResponseWriter, code int,tmpl string, data interface{}) {
 	// You must parse the base and the specific page together
 	files := []string{"web/pages/base.html", "web/pages/" + tmpl + ".html"}
 
@@ -144,7 +144,7 @@ func renderTemplate(w http.ResponseWriter, tmpl string, data interface{}) {
 	// We execute "base" because that's the wrapper defined in base.html
 	err = ts.ExecuteTemplate(w, "base", data)
 	if err != nil {
-		http.Error(w, err.Error(), http.StatusInternalServerError)
+		http.Error(w, err.Error(), code)
 	}
 }
 
@@ -182,7 +182,7 @@ func HomeHandler(db *sql.DB) http.HandlerFunc {
 			data.Initials = initials
 		}
 		
-		renderTemplate(w, "home", data)
+		renderTemplate(w, http.StatusOK, "home", data)
 	}
 }
 
@@ -201,5 +201,5 @@ func RenderError(w http.ResponseWriter, status int, message string) {
 	// Set the actual HTTP header status
 	w.WriteHeader(status)
 	// Render the new error page
-	renderTemplate(w, "error", data)
+	renderTemplate(w, status, "error", data)
 }

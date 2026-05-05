@@ -40,6 +40,6 @@ func SearchHandler(db *sql.DB) http.HandlerFunc {
 			data.Initials = initials
 		}
 
-		renderTemplate(w, "home", data)
+		renderTemplate(w, http.StatusOK, "home", data)
 	}
 }
