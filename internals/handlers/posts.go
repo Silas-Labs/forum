@@ -56,12 +56,14 @@ func CreatePostHandler(db *sql.DB) http.HandlerFunc {
 			// Parse multipart form (supports optional file upload)
 			_ = r.ParseMultipartForm(10 << 20) // 10 MB
 
+			categories := r.Form["category"]
+
 			newPost := models.Post{
 				PostID:    utils.GenerateUUID(),
 				UserID:    cookies.User.UserID,
 				Title:     r.FormValue("title"),
 				Content:   r.FormValue("content"),
-				Category:  r.FormValue("category"),
+				Category:  strings.Join(categories, ","),
 				CreatedAt: time.Now().Format("2006-01-02 15:04:05"), // Format time as string
 				Image:     "",
 			}

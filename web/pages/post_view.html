@@ -1,173 +1,41 @@
 {{ define "base" }}
 <!DOCTYPE html>
 <html lang="en">
-  <head>
-    <meta charset="UTF-8" />
-    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <link rel="stylesheet" href="/static/css/index.css" />
-    <link rel="stylesheet" href="/static/css/post.css" />
-  </head>
-  <body>
+<head>
+    {{ template "head" . }}
+</head>
+<body>
     <nav class="nav-bar-cont">
-      <div class="display-nav-bar">
-        <a href="/"><p class="logo">Forum</p></a>
-        <div>
-          <form action="/search" method="GET">
-            <input type="search" name="q" class="search-input" placeholder="Search..." />
-            <button type="submit" class="search-btn">
-              <span class="material-symbols-outlined">search</span>
-            </button>
-          </form>
-        </div>
-        {{ if .IsLoggedIn }}
-        <div class="user-profile-cont">
-          <div>
-            {{ if .User }}
-            <div class="image-div">
-              <p class="user-initial">{{ .Initials }}</p>
-            </div>
-            <p>{{ .User.Username }}</p>
-            {{ end }}
-          </div>
-          <div class="logout-div">
-            <a href="/logout">
-              <img class="logout-icon" src="/static/icons/logout.png" alt="logout" />
-              <p>Logout</p>
-            </a>
-          </div>
-        </div>
-        {{ else }}
-        <div class="display-btns">
-          <a href="/register"><button class="btn sign-up-btn">sign up</button></a>
-          <a href="/login"><button class="btn login-btn">login</button></a>
-        </div>
-        {{ end }}
-      </div>
-    </nav>
-
-    <section class="main-content-cont">
-      <div class="left-bar-main-cont">
-        <p class="topics">Available Post Topics</p>
-        <div>
-          <div class="single-sub-forum">
-            <p>Technology/IT</p>
-            <a href="/post/category?q=technology"><button class="btn-join">see more</button></a>
-          </div>
-          <div class="single-sub-forum">
-            <p>Social & Community</p>
-            <a href="/post/category?q=social"><button class="btn-join">see more</button></a>
-          </div>
-          <div class="single-sub-forum">
-            <p>Health & Research</p>
-            <a href="/post/category?q=health"><button class="btn-join">see more</button></a>
-          </div>
-          <div class="single-sub-forum">
-            <p>Business</p>
-            <a href="/post/category?q=business"><button class="btn-join">see more</button></a>
-          </div>
-          <div class="single-sub-forum">
-            <p>Agriculture</p>
-            <a href="/post/category?q=agriculture"><button class="btn-join">see more</button></a>
-          </div>
-          <div class="single-sub-forum">
-            <p>Other</p>
-            <a href="/post/category?q=other"><button class="btn-join">see more</button></a>
-          </div>
-        </div>
-      </div>
-
-      <div class="main-content-div">
-        {{ if .Posts }} {{ $p := index .Posts 0 }}
-        <div class="post-main-cont">
-          <div class="user-post-profile">
-            <span style="border: 0.2rem solid var(--primary-color); border-radius: 50%; height: 4rem; width: 4rem; display: flex; align-items: center; justify-content: center;">
-              <img class="user-post-image" src="/static/icons/now.jpeg" alt="user image" />
-            </span>
-            <div>
-              <h3>{{ $p.Username }}</h3>
-              <p>Posted on {{ $p.CreatedAt }}</p>
-            </div>
-          </div>
-
-          <div>
-            <p class="post-title">{{ $p.Title }}</p>
-            <p class="post-text">{{ $p.Content }}</p>
-          </div>
-
-          {{ if $p.Image }}
-          <div class="post-image-div">
-            <img class="post-image" src="{{ $p.Image }}" alt="post image" />
-          </div>
-          {{ end }}
-
-          <div class="interactions">
-            <div>
-              <form action="/vote/like" method="POST" style="margin: 10px;">
-                <input type="hidden" name="user_id" value="{{ $.User.UserID }}" />
-                <input type="hidden" name="post_id" value="{{ $p.PostID }}" />
-                <button type="submit">👍 {{ $p.Likes }}</button>
-              </form>
-            </div>
-
-            <div>
-              <form action="/vote/dislike" method="POST" style="margin: 10px;">
-                <input type="hidden" name="user_id" value="{{ $.User.UserID }}" />
-                <input type="hidden" name="post_id" value="{{ $p.PostID }}" />
-                <button type="submit">👎 {{ $p.Dislikes }}</button>
-              </form>
-            </div>
-          </div>
-
-          <div class="comments-section">
-            <h3>Comments</h3>
-            {{ if .Comments }}
-            <ul class="comments-list">
-              {{ range .Comments }}
-              <li class="comment-item">
-                <p class="comment-meta"><strong>{{ .Username }}</strong> • {{ .CreatedAt }}</p>
-                <p class="comment-body">{{ .Content }}</p>
-                <div class="comment-actions">
-                  <span class="comment-counts">Likes: {{ .Likes }} • Dislikes: {{ .Dislikes }}</span>
-                </div>
-              </li>
-              {{ end }}
-            </ul>
-            {{ else }}
-            <p>No comments yet. Be the first to comment.</p>
-            {{ end }}
+        <div class="display-nav-bar">
+            <a href="/" class="logo">Forum</a>
 
             {{ if .IsLoggedIn }}
-            <form action="/post-comment" method="POST" class="comment-form">
-              <input type="hidden" name="post-id" value="{{ $p.PostID }}" />
-              <textarea name="comment" rows="3" required placeholder="Write a comment..."></textarea>
-              <button type="submit">Submit</button>
-            </form>
+            <div class="user-profile-cont">
+                {{ if .User }}
+                <div>
+                    <p class="user-initial">{{ .Initials }}</p>
+                    <p>{{ .User.Username }}</p>
+                </div>
+                {{ end }}
+                <a href="/logout">Logout</a>
+            </div>
             {{ else }}
-            <p><a href="/login">Log in</a> to post a comment.</p>
+            <div>
+                <a href="/register">Sign up</a>
+                <a href="/login">Login</a>
+            </div>
             {{ end }}
-          </div>
         </div>
-        {{ else }}
-        <p>Post not found</p>
-        {{ end }}
-      </div>
+    </nav>
 
-      <div class="right-bar-main">
-        <form action="/post/create" method="GET">
-          <button class="btn-create-post" type="submit">Create New Post</button>
-        </form>
-        <p class="filter-title">Ordered By</p>
-        <div class="filter-by">
-          <a href="/post/likes">Most liked post</a>
-          <a href="/post/comments">Most commented post</a>
-          <a href="/post/my-posts">My Posts</a>
-          <a href="/post/my-likes">My Likes</a>
-        </div>
-      </div>
-    </section>
-  </body>
+    <!-- MAIN CONTENT -->
+    {{ template "contents" . }}
+
+</body>
 </html>
 {{ end }}
+
+
 {{ define "head" }}
 <meta charset="UTF-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1.0" />
@@ -175,158 +43,152 @@
 <link rel="stylesheet" href="/static/css/post.css" />
 {{ end }}
 
+
 {{ define "contents" }}
 <section class="main-content-cont">
-  <div class="left-bar-main-cont">
-    <p class="topics">Available Post Topics</p>
-    <div>
-      <div class="single-sub-forum">
-        <p>Technology/IT</p>
-        <a href="/post/category?q=technology"><button class="btn-join">see more</button></a>
-      </div>
-      <div class="single-sub-forum">
-        <p>Social & Community</p>
-        <a href="/post/category?q=social"><button class="btn-join">see more</button></a>
-      </div>
-      <div class="single-sub-forum">
-        <p>Health & Research</p>
-        <a href="/post/category?q=health"><button class="btn-join">see more</button></a>
-      </div>
-      <div class="single-sub-forum">
-        <p>Business</p>
-        <a href="/post/category?q=business"><button class="btn-join">see more</button></a>
-      </div>
-      <div class="single-sub-forum">
-        <p>Agriculture</p>
-        <a href="/post/category?q=agriculture"><button class="btn-join">see more</button></a>
-      </div>
-      <div class="single-sub-forum">
-        <p>Other</p>
-        <a href="/post/category?q=other"><button class="btn-join">see more</button></a>
-      </div>
+
+    <!-- LEFT SIDEBAR -->
+    <div class="left-bar-main-cont">
+        <p class="topics">Available Post Topics</p>
+
+        <div class="single-sub-forum">
+            <p>Technology/IT</p>
+            <a href="/post/category?q=technology">See more</a>
+        </div>
+
+        <div class="single-sub-forum">
+            <p>Social & Community</p>
+            <a href="/post/category?q=social">See more</a>
+        </div>
+
+        <div class="single-sub-forum">
+            <p>Health & Research</p>
+            <a href="/post/category?q=health">See more</a>
+        </div>
+
+        <div class="single-sub-forum">
+            <p>Business</p>
+            <a href="/post/category?q=business">See more</a>
+        </div>
+
+        <div class="single-sub-forum">
+            <p>Agriculture</p>
+            <a href="/post/category?q=agriculture">See more</a>
+        </div>
+
+        <div class="single-sub-forum">
+            <p>Other</p>
+            <a href="/post/category?q=other">See more</a>
+        </div>
     </div>
-  </div>
 
-  <div class="main-content-div">
-    {{ if .Posts }} {{ $p := index .Posts 0 }}
-    <div class="post-main-cont">
-      <div class="user-post-profile">
-        <span style="border: 0.2rem solid var(--primary-color); border-radius: 50%; height: 4rem; width: 4rem; display: flex; align-items: center; justify-content: center;">
-          <img class="user-post-image" src="/static/icons/now.jpeg" alt="user image" />
-        </span>
-        <div>
-          <h3>{{ $p.Username }}</h3>
-          <p>Posted on {{ $p.CreatedAt }}</p>
-        </div>
-      </div>
 
-      <div>
-        <p class="post-title">{{ $p.Title }}</p>
-        <p class="post-text">{{ $p.Content }}</p>
-      </div>
+    <!-- MAIN POST CONTENT -->
+    <div class="main-content-div">
 
-      {{ if $p.Image }}
-      <div class="post-image-div">
-        <img class="post-image" src="{{ $p.Image }}" alt="post image" />
-      </div>
-      {{ end }}
+        {{ if .Posts }}
+        {{ $p := index .Posts 0 }}
 
-      <div class="interactions">
-        <div>
-          <form action="/vote/like" method="POST" style="margin: 10px;">
-            <input type="hidden" name="user_id" value="{{ $.User.UserID }}" />
-            <input type="hidden" name="post_id" value="{{ $p.PostID }}" />
-            <button type="submit">👍 {{ $p.Likes }}</button>
-          </form>
-        </div>
-        <div>
-          <form action="/vote/dislike" method="POST" style="margin: 10px;">
-            <input type="hidden" name="user_id" value="{{ $.User.UserID }}" />
-            <input type="hidden" name="post_id" value="{{ $p.PostID }}" />
-            <button type="submit">👎 {{ $p.Dislikes }}</button>
-          </form>
-        </div>
-      </div>
+        <div class="post-main-cont">
 
-      <div class="comments-section">
-        <h3>Comments</h3>
-        {{ if .Comments }}
-        <ul class="comments-list">
-          {{ range .Comments }}
-          <li class="comment-item">
-            <p class="comment-meta"><strong>{{ .Username }}</strong> • {{ .CreatedAt }}</p>
-            <p class="comment-body">{{ .Content }}</p>
-            <div class="comment-actions">
-              <span class="comment-counts">Likes: {{ .Likes }} • Dislikes: {{ .Dislikes }}</span>
+            <!-- USER INFO -->
+            <div class="user-post-profile">
+                <div>
+                    <p><strong>{{ $p.Username }}</strong></p>
+                    <p>Posted on {{ $p.CreatedAt }}</p>
+                </div>
             </div>
-          </li>
-          {{ end }}
-        </ul>
-        {{ else }}
-        <p>No comments yet. Be the first to comment.</p>
-        {{ end }}
 
-        {{ if .IsLoggedIn }}
-        <form action="/post-comment" method="POST" class="comment-form">
-          <input type="hidden" name="post-id" value="{{ $p.PostID }}" />
-          <textarea name="comment" rows="3" required placeholder="Write a comment..."></textarea>
-          <button type="submit">Submit</button>
-        </form>
-        {{ else }}
-        <p><a href="/login">Log in</a> to post a comment.</p>
-        {{ end }}
-      </div>
-    </div>
-    {{ else }}
-    <p>Post not found</p>
-    {{ end }}
-  </div>
+            <!-- POST BODY -->
+            <div>
+                <h2>{{ $p.Title }}</h2>
+                <p>{{ $p.Content }}</p>
+            </div>
 
-  <div class="right-bar-main">
-    <form action="/post/create" method="GET">
-      <button class="btn-create-post" type="submit">Create New Post</button>
-    </form>
-    <p class="filter-title">Ordered By</p>
-    <div class="filter-by">
-      <a href="/post/likes">Most liked post</a>
-      <a href="/post/comments">Most commented post</a>
-      <a href="/post/my-posts">My Posts</a>
-      <a href="/post/my-likes">My Likes</a>
-    </div>
-  </div>
-</section>
-{{ end }}
-            <input type="hidden" name="user_id" value="{{ $.User.UserID }}" />
-            <button type="submit">👎</button>
-          </form>
-          {{ end }}
+            <!-- IMAGE -->
+            {{ if $p.Image }}
+            <div>
+                <img src="{{ $p.Image }}" alt="post image" width="400">
+            </div>
+            {{ end }}
+
+            <!-- VOTES -->
+            <div class="interactions">
+
+                <form action="/vote/like" method="POST">
+                    <input type="hidden" name="post_id" value="{{ $p.PostID }}">
+                    {{ if $.User }}
+                    <input type="hidden" name="user_id" value="{{ $.User.UserID }}">
+                    {{ end }}
+                    <button type="submit">👍 {{ $p.Likes }}</button>
+                </form>
+
+                <form action="/vote/dislike" method="POST">
+                    <input type="hidden" name="post_id" value="{{ $p.PostID }}">
+                    {{ if $.User }}
+                    <input type="hidden" name="user_id" value="{{ $.User.UserID }}">
+                    {{ end }}
+                    <button type="submit">👎 {{ $p.Dislikes }}</button>
+                </form>
+
+            </div>
+
+            <!-- COMMENTS -->
+            <div class="comments-section">
+                <h3>Comments</h3>
+
+                {{ if .Comments }}
+                    <ul>
+                        {{ range .Comments }}
+                        <li>
+                            <strong>{{ .Username }}</strong> ({{ .CreatedAt }})
+                            <p>{{ .Content }}</p>
+                            <small>👍 {{ .Likes }} | 👎 {{ .Dislikes }}</small>
+                        </li>
+                        {{ end }}
+                    </ul>
+                {{ else }}
+                    <p>No comments yet. Be the first to comment.</p>
+                {{ end }}
+
+                <!-- ADD COMMENT -->
+                {{ if .IsLoggedIn }}
+                <form action="/post-comment" method="POST">
+                    <input type="hidden" name="post-id" value="{{ $p.PostID }}">
+                    <textarea name="comment" rows="3" required placeholder="Write a comment..."></textarea>
+                    <button type="submit">Submit</button>
+                </form>
+                {{ else }}
+                    <p><a href="/login">Log in</a> to post a comment.</p>
+                {{ end }}
+
+            </div>
+
         </div>
-      </li>
-      {{ end }}
-    </ul>
-    {{ else }}
-    <p>No comments yet. Be the first to comment.</p>
-    {{ end }} {{ if .IsLoggedIn }}
-    <form action="/post-comment" method="POST" class="comment-form">
-      <input
-        type="hidden"
-        name="post-id"
-        value="{{ (index .Posts 0).PostID }}"
-      />
-      <textarea
-        name="comment"
-        rows="3"
-        required
-        placeholder="Write a comment..."
-      ></textarea>
-      <button type="submit">Submit</button>
-    </form>
-    {{ else }}
-    <p><a href="/login">Log in</a> to post a comment.</p>
-    {{ end }}
-  </div>
-  {{ else }}
-  <p>Post not found</p>
-  {{ end }}
+
+        {{ else }}
+        <p>Post not found</p>
+        {{ end }}
+
+    </div>
+
+
+    <!-- RIGHT SIDEBAR -->
+    <div class="right-bar-main">
+
+        <form action="/post/create" method="GET">
+            <button type="submit">Create New Post</button>
+        </form>
+
+        <p>Ordered By</p>
+        <div>
+            <a href="/post/likes">Most liked post</a><br>
+            <a href="/post/comments">Most commented post</a><br>
+            <a href="/post/my-posts">My Posts</a><br>
+            <a href="/post/my-likes">My Likes</a>
+        </div>
+
+    </div>
+
 </section>
 {{ end }}
