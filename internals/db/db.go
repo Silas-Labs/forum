@@ -33,7 +33,7 @@ func InitTables(db *sql.DB) error {
 		postId TEXT NOT NULL,
 		content TEXT NOT NULL,
 		createdAt TEXT NOT NULL,
-		FOREIGN KEY (userId) REFERENCES users(userId) ON DELETE CASCADE
+		FOREIGN KEY (userId) REFERENCES users(userId) ON DELETE CASCADE,
 		FOREIGN KEY (postId) REFERENCES posts(postId) ON DELETE CASCADE
 	)`
 
@@ -83,12 +83,20 @@ func InitTables(db *sql.DB) error {
 		FOREIGN KEY (userId) REFERENCES users(userId) ON DELETE CASCADE,
 		FOREIGN KEY (commentId) REFERENCES comments(commentId) ON DELETE CASCADE
 	)`
+
+	createSessions := `CREATE TABLE IF NOT EXISTS sessions (
+		sessionId TEXT PRIMARY KEY NOT NULL,
+		userId TEXT NOT NULL,
+		expiresAt TEXT NOT NULL,
+		FOREIGN KEY (userId) REFERENCES users(userId) ON DELETE CASCADE
+	)`
+
 	// Prepare statements for execution
 	users, err := db.Prepare(createUsers)
 	if err != nil {
 		return err
 	}
-	
+
 	comments, err := db.Prepare(createComments)
 	if err != nil {
 		return err
@@ -118,6 +126,11 @@ func InitTables(db *sql.DB) error {
 		return nil
 	}
 
+	sessions, err := db.Prepare(createSessions)
+	if err != nil {
+		return err
+	}
+
 	// Close the statements after completion
 	defer users.Close()
 	defer comments.Close()
@@ -126,6 +139,7 @@ func InitTables(db *sql.DB) error {
 	defer dislikes.Close()
 	defer commentLikes.Close()
 	defer commentDislikes.Close()
+	defer sessions.Close()
 
 	// Execute queries
 	_, err = users.Exec()
@@ -161,6 +175,11 @@ func InitTables(db *sql.DB) error {
 	_, err = commentDislikes.Exec()
 	if err != nil {
 		return nil
+	}
+
+	_, err = sessions.Exec()
+	if err != nil {
+		return err
 	}
 
 	// clear sessions

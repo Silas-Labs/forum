@@ -2,8 +2,6 @@ package handlers
 
 import (
 	"database/sql"
-	"encoding/base64"
-	"encoding/json"
 	"html/template"
 	"net/http"
 	"strings"
@@ -13,8 +11,6 @@ import (
 	"forum/internals/models"
 	"forum/internals/services"
 	"forum/internals/utils"
-
-	"github.com/gofrs/uuid"
 )
 
 func LoginHandler(db *sql.DB) http.HandlerFunc {
@@ -34,31 +30,22 @@ func LoginHandler(db *sql.DB) http.HandlerFunc {
 				renderTemplate(w, "login", map[string]any{"Error": error})
 				return
 			}
-			// Login successfull, populate user struct, cookie and redirect to home page
-			var currentUser models.User
-			currentUser.Email = user.Email
-			currentUser.ProfilePicture = user.ProfilePicture
-			currentUser.UserID = user.UserID
-			currentUser.Username = user.Username
+			
+			// Create session
+			sessionID := utils.GenerateUUID()
+			expiresAt := time.Now().Add(6 * time.Hour)
+			err = services.AddSession(db, sessionID, user.UserID, expiresAt)
+			if err != nil {
+				RenderError(w, http.StatusInternalServerError, "Failed to create session")
+				return
+			}
 
-
-			cookie := struct {
-				Cookie_id string
-				User      models.User
-			}{}
-			cookie_id, _ := uuid.NewV4()
-
-
-			cookie.Cookie_id = cookie_id.String()
-			cookie.User = currentUser
-			// parse to byte slice
-			data, _ := json.Marshal(cookie)
-			encoded := base64.StdEncoding.EncodeToString(data)
 			http.SetCookie(w, &http.Cookie{
-				Name:    "user_session",
-				Value:   encoded,
-				Path:    "/",
-				Expires: time.Now().Add(6 * time.Hour),
+				Name:     "user_session",
+				Value:    sessionID,
+				Path:     "/",
+				Expires:  expiresAt,
+				HttpOnly: true,
 			})
 			http.Redirect(w, r, "/", http.StatusSeeOther)
 			return
@@ -128,17 +115,9 @@ func RegisterHandler(database *sql.DB) http.HandlerFunc {
 func Logout(db *sql.DB) http.HandlerFunc {
 	return func(w http.ResponseWriter, r *http.Request) {
 		cookie, err := r.Cookie("user_session")
-		if err != nil || cookie.Value == "" {
-			http.Redirect(w, r, "/login", http.StatusSeeOther)
-			return
+		if err == nil && cookie.Value != "" {
+			services.DeleteSession(db, cookie.Value)
 		}
-
-		cookieString, _ := base64.StdEncoding.DecodeString(cookie.Value)
-		cookies := struct {
-			Cookie_id string
-			User      models.User
-		}{}
-		json.Unmarshal([]byte(cookieString), &cookies)
 
 		http.SetCookie(w, &http.Cookie{
 			Name:    "user_session",
@@ -175,7 +154,8 @@ func HomeHandler(db *sql.DB) http.HandlerFunc {
 			RenderError(w, http.StatusNotFound, "The page you are looking for does not exist.")
 			return
 		}
-		_, err := r.Cookie("user_session")
+		
+		user, err := services.GetAuthenticatedUser(db, r)
 		isLoggedIn := err == nil
 
 		initialPosts, err := services.ViewPost(db) // pass db, not nil
@@ -183,19 +163,14 @@ func HomeHandler(db *sql.DB) http.HandlerFunc {
 			RenderError(w, http.StatusInternalServerError, "Database connection failed.")
 			return
 		}
+		
+		data := models.ResponseData{
+			IsLoggedIn: isLoggedIn,
+			Posts:      initialPosts,
+			User:       user,
+		}
+
 		if isLoggedIn {
-			// get cookie
-			cookie, _ := r.Cookie("user_session")
-			// parse to []bytes
-			decoded, _ := base64.StdEncoding.DecodeString(cookie.Value)
-			// Unmarshall to struct
-			cookies := struct {
-				Cookie_id string
-				User      models.User
-			}{}
-			json.Unmarshal([]byte(decoded), &cookies)
-			// Get user
-			user := cookies.User
 			initials := ""
 			// Get first Letter and change it to caps
 			for _, v := range user.Username {
@@ -204,13 +179,10 @@ func HomeHandler(db *sql.DB) http.HandlerFunc {
 					break
 				}
 			}
-			// dpass template data to page
-			data := models.ResponseData{IsLoggedIn: isLoggedIn, Posts: initialPosts, User: user, Initials: initials}
-			renderTemplate(w, "home", data)
-		} else {
-			data := models.ResponseData{IsLoggedIn: isLoggedIn, Posts: initialPosts}
-			renderTemplate(w, "home", data)
+			data.Initials = initials
 		}
+		
+		renderTemplate(w, "home", data)
 	}
 }
 

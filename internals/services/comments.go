@@ -73,6 +73,7 @@ func ViewComment(db *sql.DB) ([]models.Post, error) {
 		// capitalize username for display
 		if p.Username != "" {
 			p.Username = strings.ToUpper(string(p.Username[0])) + p.Username[1:]
+			p.Initials = string(p.Username[0])
 		}
 		// populate likes/dislikes so template shows them
 		db.QueryRow(`SELECT COUNT(*) FROM likes WHERE postId = ?`, p.PostID).Scan(&p.Likes)

@@ -2,8 +2,6 @@ package handlers
 
 import (
 	"database/sql"
-	"encoding/base64"
-	"encoding/json"
 	"html/template"
 	"io"
 	"net/http"
@@ -40,30 +38,25 @@ func CreatePostHandler(db *sql.DB) http.HandlerFunc {
 
 		// 2. If the user is SUBMITTING the form
 		if r.Method == http.MethodPost {
-			cookie, err := r.Cookie("user_session")
-			if err != nil || cookie.Value == "" {
+			user, err := services.GetAuthenticatedUser(db, r)
+			if err != nil {
 				http.Redirect(w, r, "/login", http.StatusSeeOther)
 				return
 			}
 
-			cookieString, _ := base64.StdEncoding.DecodeString(cookie.Value)
-			cookies := struct {
-				Cookie_id string
-				User      models.User
-			}{}
-			json.Unmarshal([]byte(cookieString), &cookies)
-
 			// Parse multipart form (supports optional file upload)
 			_ = r.ParseMultipartForm(10 << 20) // 10 MB
 
+			// Collect all selected categories
 			categories := r.Form["category"]
+			categoryString := strings.Join(categories, ", ")
 
 			newPost := models.Post{
 				PostID:    utils.GenerateUUID(),
-				UserID:    cookies.User.UserID,
+				UserID:    user.UserID,
 				Title:     r.FormValue("title"),
 				Content:   r.FormValue("content"),
-				Category:  strings.Join(categories, ","),
+				Category:  categoryString,
 				CreatedAt: time.Now().Format("2006-01-02 15:04:05"), // Format time as string
 				Image:     "",
 			}
@@ -137,67 +130,105 @@ func AllPostsHandler(db *sql.DB) http.HandlerFunc {
 
 func FilterByCategory(db *sql.DB) http.HandlerFunc {
 	return func(w http.ResponseWriter, r *http.Request) {
-		tmpl, err := template.ParseFiles("web/pages/base.html", "web/pages/home.html")
+		posts, err := services.ViewPost(db)
 		if err != nil {
-			http.Error(w, "Template error", http.StatusInternalServerError)
+			RenderError(w, http.StatusInternalServerError, "Database error")
 			return
 		}
 
-		data.Posts, _ = services.ViewPost(db)
-		_ = tmpl
-
 		filtered := []models.Post{}
-
 		category := r.URL.Query().Get("q")
 
-		for _, v := range data.Posts {
+		for _, v := range posts {
 			if strings.Contains(strings.ToLower(v.Category), strings.ToLower(category)) {
 				filtered = append(filtered, v)
 			}
 		}
-		isLoggedIn, _ := r.Cookie("user_session")
 
-		data := models.ResponseData{IsLoggedIn: isLoggedIn == nil, Posts: filtered}
+		user, err := services.GetAuthenticatedUser(db, r)
+		isLoggedIn := err == nil
+		
+		data := models.ResponseData{
+			IsLoggedIn: isLoggedIn,
+			Posts:      filtered,
+			User:       user,
+		}
 
-		// Execute template and pass in data
+		if isLoggedIn {
+			initials := ""
+			for _, v := range data.User.Username {
+				if unicode.IsLetter(v) {
+					initials += strings.ToUpper(string(v))
+					break
+				}
+			}
+			data.Initials = initials
+		}
+
 		renderTemplate(w, "home", data)
 	}
 }
 
 func SortByLikes(db *sql.DB) http.HandlerFunc {
 	return func(w http.ResponseWriter, r *http.Request) {
-		tmpl, err := template.ParseFiles("web/pages/base.html", "web/pages/home.html")
+		posts, err := services.ViewByLikes(db)
 		if err != nil {
-			http.Error(w, "Template error", http.StatusInternalServerError)
+			RenderError(w, http.StatusInternalServerError, "Database error")
 			return
 		}
-		posts, _ := services.ViewByLikes(db)
-		_ = tmpl
 
-		isLoggedIn, _ := r.Cookie("user_session")
+		user, err := services.GetAuthenticatedUser(db, r)
+		isLoggedIn := err == nil
 
-		data := models.ResponseData{IsLoggedIn: isLoggedIn == nil, Posts: posts}
+		data := models.ResponseData{
+			IsLoggedIn: isLoggedIn,
+			Posts:      posts,
+			User:       user,
+		}
 
-		// Execute template and pass in data
+		if isLoggedIn {
+			initials := ""
+			for _, v := range data.User.Username {
+				if unicode.IsLetter(v) {
+					initials += strings.ToUpper(string(v))
+					break
+				}
+			}
+			data.Initials = initials
+		}
+
 		renderTemplate(w, "home", data)
 	}
 }
 
 func SortByComments(db *sql.DB) http.HandlerFunc {
 	return func(w http.ResponseWriter, r *http.Request) {
-		tmpl, err := template.ParseFiles("web/pages/base.html", "web/pages/home.html")
+		posts, err := services.ViewComment(db)
 		if err != nil {
-			http.Error(w, "Template error", http.StatusInternalServerError)
+			RenderError(w, http.StatusInternalServerError, "Database error")
 			return
 		}
-		posts, _ := services.ViewComment(db)
-		_ = tmpl
 
-		isLoggedIn, _ := r.Cookie("user_session")
+		user, err := services.GetAuthenticatedUser(db, r)
+		isLoggedIn := err == nil
 
-		data := models.ResponseData{IsLoggedIn: isLoggedIn == nil, Posts: posts}
+		data := models.ResponseData{
+			IsLoggedIn: isLoggedIn,
+			Posts:      posts,
+			User:       user,
+		}
 
-		// Execute template and pass in data
+		if isLoggedIn {
+			initials := ""
+			for _, v := range data.User.Username {
+				if unicode.IsLetter(v) {
+					initials += strings.ToUpper(string(v))
+					break
+				}
+			}
+			data.Initials = initials
+		}
+
 		renderTemplate(w, "home", data)
 	}
 }
@@ -231,23 +262,17 @@ func ViewPostHandler(db *sql.DB) http.HandlerFunc {
 		}
 
 		// prepare response data
+		user, err := services.GetAuthenticatedUser(db, r)
+		isLoggedIn := err == nil
+
 		data := models.ResponseData{
-			IsLoggedIn: false,
+			IsLoggedIn: isLoggedIn,
 			Posts:      []models.Post{post},
 			Comments:   comments,
+			User:       user,
 		}
 
-		// If user logged in, fill IsLoggedIn and User/Initials (reuse logic from HomeHandler)
-		cookie, _ := r.Cookie("user_session")
-		if cookie != nil && cookie.Value != "" {
-			decoded, _ := base64.StdEncoding.DecodeString(cookie.Value)
-			cookies := struct {
-				Cookie_id string
-				User      models.User
-			}{}
-			json.Unmarshal([]byte(decoded), &cookies)
-			data.IsLoggedIn = true
-			data.User = cookies.User
+		if isLoggedIn {
 			// initials
 			initials := ""
 			for _, v := range data.User.Username {
