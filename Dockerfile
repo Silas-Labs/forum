@@ -29,8 +29,6 @@ COPY --from=builder /app/forum .
 # Copy web assets and pages
 COPY web/ web/
 
-# Copy schema and db directory structure
-COPY internals/db/schema.sql internals/db/schema.sql
 
 # Create data directory for forum.db
 RUN mkdir -p internals/db/data
