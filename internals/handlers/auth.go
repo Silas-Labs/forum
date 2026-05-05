@@ -94,18 +94,7 @@ func RegisterHandler(database *sql.DB) http.HandlerFunc {
 				ProfilePicture: "",
 			}
 
-			checkcred, err := services.GetUser(database, strings.ToLower(email), strings.ToLower(username))
-			if err != nil {
-				RenderError(w, http.StatusInternalServerError, "Failed to query DB.")
-				return
-			}
-
-			if checkcred != nil {
-				renderTemplate(w, http.StatusBadRequest, "register", map[string]any{"Error": "Username and/or email already exists "})
-				return
-			}
-
-			err = services.AddUser(database, newuser)
+			err := services.AddUser(database, newuser)
 			if err != nil {
 				RenderError(w, http.StatusInternalServerError, "Failed to create your account. Please try again.")
 				return
