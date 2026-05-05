@@ -2,12 +2,18 @@ package services
 
 import (
 	"database/sql"
-	"time"
 	"forum/internals/models"
+	"time"
 )
 
 func AddSession(db *sql.DB, sessionID string, userID string, expiresAt time.Time) error {
-	_, err := db.Exec("INSERT INTO sessions (sessionId, userId, expiresAt) VALUES (?, ?, ?)", 
+	// Enforce single active session per user: remove any existing sessions
+	_, err := db.Exec("DELETE FROM sessions WHERE userId = ?", userID)
+	if err != nil {
+		return err
+	}
+
+	_, err = db.Exec("INSERT INTO sessions (sessionId, userId, expiresAt) VALUES (?, ?, ?)",
 		sessionID, userID, expiresAt.Format(time.RFC3339))
 	return err
 }
