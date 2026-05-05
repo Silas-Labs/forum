@@ -19,7 +19,7 @@ func LoginHandler(db *sql.DB) http.HandlerFunc {
 			email := r.FormValue("email")
 			password := r.FormValue("password")
 			// get user from db
-			user, err := services.GetUser(db, email)
+			user, err := services.GetUser(db, email,"")
 			if err != nil {
 				RenderError(w, http.StatusInternalServerError, "We couldn't access your account data right now.")
 				return
@@ -30,7 +30,7 @@ func LoginHandler(db *sql.DB) http.HandlerFunc {
 				renderTemplate(w, http.StatusUnauthorized, "login", map[string]any{"Error": error})
 				return
 			}
-			
+
 			// Create session
 			sessionID := utils.GenerateUUID()
 			expiresAt := time.Now().Add(6 * time.Hour)
@@ -94,7 +94,18 @@ func RegisterHandler(database *sql.DB) http.HandlerFunc {
 				ProfilePicture: "",
 			}
 
-			err := services.AddUser(database, newuser)
+			checkcred, err := services.GetUser(database, strings.ToLower(email), strings.ToLower(username))
+			if err != nil {
+				RenderError(w, http.StatusInternalServerError, "Failed to query DB.")
+				return
+			}
+
+			if checkcred != nil {
+				renderTemplate(w, "register", map[string]any{"Error": "Username and/or email already exists "})
+				return
+			}
+
+			err = services.AddUser(database, newuser)
 			if err != nil {
 				RenderError(w, http.StatusInternalServerError, "Failed to create your account. Please try again.")
 				return
@@ -137,7 +148,7 @@ func renderTemplate(w http.ResponseWriter, code int,tmpl string, data interface{
 
 	ts, err := template.ParseFiles(files...)
 	if err != nil {
-		http.Error(w, err.Error(), http.StatusInternalServerError)
+		RenderError(w, http.StatusInternalServerError, err.Error())
 		return
 	}
 
@@ -154,7 +165,7 @@ func HomeHandler(db *sql.DB) http.HandlerFunc {
 			RenderError(w, http.StatusNotFound, "The page you are looking for does not exist.")
 			return
 		}
-		
+
 		user, err := services.GetAuthenticatedUser(db, r)
 		isLoggedIn := err == nil
 
@@ -163,7 +174,7 @@ func HomeHandler(db *sql.DB) http.HandlerFunc {
 			RenderError(w, http.StatusInternalServerError, "Database connection failed.")
 			return
 		}
-		
+
 		data := models.ResponseData{
 			IsLoggedIn: isLoggedIn,
 			Posts:      initialPosts,
